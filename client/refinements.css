@@ -3626,3 +3626,49 @@ select:disabled,
 .account-panel :is(input,select,textarea) { color:#171816 !important; background:#fffdf8 !important; -webkit-text-fill-color:#171816 !important; }
 .account-panel :is(input,select,textarea)::placeholder { color:#77786f !important; -webkit-text-fill-color:#77786f !important; opacity:1 !important; }
 .account-panel :is(.section__label,.eyebrow,.account-eyebrow),.service-showcase :is(.section__label,.eyebrow) { color:#6a6258 !important; opacity:1 !important; }
+
+
+/* Contact enquiry form: restore readable dark controls.
+   This intentionally follows the older light-field !important rule above. */
+.contact-page__form-wrap .field input,
+.contact-page__form-wrap .field select,
+.contact-page__form-wrap .field textarea {
+  color-scheme: dark !important;
+  background: #171816 !important;
+  background-color: #171816 !important;
+  color: #f1eee7 !important;
+  -webkit-text-fill-color: #f1eee7 !important;
+  caret-color: #d7b58b !important;
+  border-color: rgba(232, 219, 197, .28) !important;
+}
+.contact-page__form-wrap .field input::placeholder,
+.contact-page__form-wrap .field textarea::placeholder {
+  color: #aaa69d !important;
+  -webkit-text-fill-color: #aaa69d !important;
+  opacity: 1 !important;
+}
+.contact-page__form-wrap .field input:focus,
+.contact-page__form-wrap .field select:focus,
+.contact-page__form-wrap .field textarea:focus {
+  background: #1c1d19 !important;
+  background-color: #1c1d19 !important;
+  color: #fffdf8 !important;
+  -webkit-text-fill-color: #fffdf8 !important;
+  border-color: rgba(215, 181, 139, .78) !important;
+  outline: 2px solid rgba(215, 181, 139, .22) !important;
+  outline-offset: 1px !important;
+  box-shadow: 0 0 0 3px rgba(215, 181, 139, .10) !important;
+}
+.contact-page__form-wrap .field select option {
+  color: #f1eee7 !important;
+  background: #171816 !important;
+}
+.contact-page__form-wrap .field input:-webkit-autofill,
+.contact-page__form-wrap .field input:-webkit-autofill:hover,
+.contact-page__form-wrap .field input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f1eee7 !important;
+  caret-color: #d7b58b !important;
+  -webkit-box-shadow: 0 0 0 1000px #171816 inset !important;
+  box-shadow: 0 0 0 1000px #171816 inset !important;
+  transition: background-color 99999s ease-out 0s;
+}
