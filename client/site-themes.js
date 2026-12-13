@@ -19,7 +19,7 @@
   function saved(){try{return localStorage.getItem(KEY)||localStorage.getItem(LEGACY_KEY)||""}catch(_){return ""}}
   function updateControl(control,theme){
     var trigger=control&&control.querySelector(".site-theme-trigger"),menu=control&&control.querySelector(".site-theme-menu");
-    if(trigger){trigger.innerHTML=icons[theme];trigger.title="Appearance: "+theme.charAt(0).toUpperCase()+theme.slice(1);trigger.setAttribute("aria-label",trigger.title+". Choose site appearance.");}
+    if(trigger){trigger.innerHTML=icons[theme];var label=theme==="oled"?"OLED":theme.charAt(0).toUpperCase()+theme.slice(1);trigger.title="Appearance: "+label;trigger.setAttribute("aria-label",trigger.title+". Choose site appearance.");}
     if(menu)Array.prototype.forEach.call(menu.querySelectorAll("[data-theme]"),function(option){option.setAttribute("aria-pressed",String(option.dataset.theme===theme));});
     if(menu&&trigger)trigger.setAttribute("aria-expanded",String(!menu.hidden));
   }
