@@ -1405,9 +1405,9 @@
 
   function loadSharedAtlasExperience(){document.querySelectorAll('[data-veyrion-atlas],.atlas-checker').forEach(function(el){el.remove();});var l=document.createElement('link');l.rel='stylesheet';l.href='/atlas.css?v=20261118-4';document.head.appendChild(l);var s=document.createElement('script');s.src='/atlas.js?v=20261118-4';s.async=false;s.onerror=function(){console.error('[VEYRION] Atlas module failed to load.');};document.body.appendChild(s);}
 
-  function safe(fn) { try { fn(); } catch (e) { try { (window.__veyrionInitErrors = window.__veyrionInitErrors || []).push({name:fn && fn.name || "anonymous",message:e && e.message || String(e)}); } catch (_) {} } }
+  function safe(fn) { try { fn(); } catch (e) { /* keep optional page enhancements isolated */ } }
 
-  document.addEventListener("DOMContentLoaded", function () {
+  function initializeVeyrionApp() {
     safe(initCustomerAuth);
     /* Shared Atlas replaces the legacy floating-panel initializer. */
     safe(loadSharedAtlasExperience);
@@ -1435,7 +1435,12 @@
     safe(initStatusDashboard);
     if (typeof initPremiumInteractions === "function") safe(initPremiumInteractions);
     if (typeof initSpatialInteractions === "function") safe(initSpatialInteractions);
-  });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeVeyrionApp, { once: true });
+  } else {
+    initializeVeyrionApp();
+  }
 
 })();
 
