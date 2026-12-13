@@ -1408,6 +1408,7 @@
   function safe(fn) { try { fn(); } catch (e) { try { (window.__veyrionInitErrors = window.__veyrionInitErrors || []).push({name:fn && fn.name || "anonymous",message:e && e.message || String(e)}); } catch (_) {} } }
 
   function initializeVeyrionApp() {
+    window.__veyrionAppInitRan = true;
     safe(initCustomerAuth);
     /* Shared Atlas replaces the legacy floating-panel initializer. */
     safe(loadSharedAtlasExperience);
