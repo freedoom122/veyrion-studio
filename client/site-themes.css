@@ -103,5 +103,5 @@ html[data-veyrion-theme] .site-theme-control {position:relative;display:flex;ali
 .site-theme-swatch--dark{background:#171c17}.site-theme-swatch--light{background:#f2f0e9}.site-theme-swatch--oled{background:#000}.site-theme-swatch--midnight{background:#29254d}.site-theme-swatch--forest{background:#203b29}.site-theme-swatch--ocean{background:#1b465b}.site-theme-swatch--sand{background:#8c6b42}.site-theme-swatch--rose{background:#784052}.site-theme-swatch--slate{background:#52647c}.site-theme-swatch--system{background:linear-gradient(90deg,#f2f0e9 50%,#171c17 50%)}
 .header__inner>.site-theme-control {margin-right:clamp(0px,1vw,12px)}
 @media(max-width:900px){.site-theme-trigger{width:36px;height:36px}.site-theme-menu{left:-8px}}
-@media(max-width:520px){.site-theme-menu{left:-4px;width:min(300px,calc(100vw - 24px))}.header__inner>.site-theme-control{margin-right:0}}
+@media(max-width:520px){.site-theme-menu{left:50%;transform:translateX(-50%);width:min(300px,calc(100vw - 24px))}.header__inner>.site-theme-control{margin-right:0}}
 .site-theme-fallback {position:fixed;top:12px;right:12px;z-index:1000}
