@@ -358,6 +358,7 @@
   }
 
   function initCustomerAuth() {
+    if (window.__veyrionAuthReady) return;
     ensureAuthUI(); window.veyrionOpenAuth = openAuth; restoreCustomerSession();
     $$("[data-auth-open]").forEach(function(el){el.addEventListener("click",function(){openAuth("login");});});
     $$("[data-auth-signup]").forEach(function(el){el.addEventListener("click",function(){openAuth("signup");});});
@@ -393,6 +394,7 @@
         .finally(function(){if(button){button.disabled=false;button.textContent="Create account";}});
     });
     document.addEventListener("keydown",function(event){if(event.key==="Escape" && !$("#auth-modal").hidden)closeAuth();});
+    window.__veyrionAuthReady = true;
   }
 
   var $ = function (s, p) { return (p || document).querySelector(s); };
@@ -1441,6 +1443,8 @@
   } else {
     initializeVeyrionApp();
   }
+  window.addEventListener("load", function() { safe(initCustomerAuth); }, { once: true });
+  setTimeout(function() { safe(initCustomerAuth); }, 800);
 
 })();
 
