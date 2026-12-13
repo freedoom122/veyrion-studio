@@ -244,7 +244,7 @@
     }
     if (mobile) {
       var mobileAccount = $(".mobile-nav__account", mobile);
-      $(".mobile-nav a", mobile).forEach(function(link) {
+      $$(".mobile-nav a", mobile).forEach(function(link) {
         link.parentNode.removeChild(link);
       });
       navItems.forEach(function(item) {
