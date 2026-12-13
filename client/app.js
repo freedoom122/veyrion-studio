@@ -114,6 +114,8 @@
         var option = event.target.closest("[data-theme]");
         if (!option) return;
         applyAuthTheme(option.dataset.theme);
+        try { localStorage.setItem("veyrion.auth.theme", option.dataset.theme); } catch (_) {}
+        try { document.cookie = "veyrion_auth_theme=" + encodeURIComponent(option.dataset.theme) + "; Max-Age=31536000; Path=/; SameSite=Lax; Secure"; } catch (_) {}
         menu.hidden = true;
         themeButton.setAttribute("aria-expanded", "false");
       });
@@ -161,7 +163,7 @@
       trigger.title = "Appearance: " + theme.charAt(0).toUpperCase() + theme.slice(1);
       trigger.setAttribute("aria-label", "Appearance: " + theme + ". Choose another theme.");
     }
-    $("#auth-theme-menu [data-theme]").forEach(function(option) {
+    Array.prototype.forEach.call($("#auth-theme-menu").querySelectorAll("[data-theme]"), function(option) {
       option.setAttribute("aria-pressed", String(option.dataset.theme === theme));
     });
     try { localStorage.setItem("veyrion.auth.theme", theme); } catch (_) {}
