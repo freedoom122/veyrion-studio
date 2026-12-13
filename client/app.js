@@ -69,32 +69,40 @@
     if (!toolbar) {
       toolbar = document.createElement("div");
       toolbar.className = "auth-modal__toolbar";
-      var left = document.createElement("div");
-      left.className = "auth-modal__toolbar-left";
-      var themeButton = document.createElement("button");
-      themeButton.type = "button";
-      themeButton.className = "auth-theme__trigger";
-      themeButton.id = "auth-theme-trigger";
-      themeButton.setAttribute("aria-label", "Choose appearance");
-      themeButton.setAttribute("aria-haspopup", "true");
-      themeButton.setAttribute("aria-expanded", "false");
-      themeButton.innerHTML = '<span class="auth-theme__trigger-icon" aria-hidden="true"></span><span class="auth-theme__trigger-label">Appearance</span>';
-      var mode = $("#auth-modal-mode", card);
-      var close = $(".auth-modal__close", card);
-      left.appendChild(themeButton);
-      if (mode) left.appendChild(mode);
-      if (close) toolbar.appendChild(close);
-      toolbar.insertBefore(left, toolbar.firstChild);
       card.insertBefore(toolbar, card.firstChild);
-      var menu = document.createElement("div");
+    }
+    var left = $(".auth-modal__toolbar-left", toolbar);
+    if (!left) {
+      left = document.createElement("div");
+      left.className = "auth-modal__toolbar-left";
+      toolbar.insertBefore(left, toolbar.firstChild);
+    }
+    var trigger = $("#auth-theme-trigger", toolbar);
+    if (!trigger) {
+      trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.className = "auth-theme__trigger";
+      trigger.id = "auth-theme-trigger";
+      trigger.setAttribute("aria-haspopup", "true");
+      trigger.setAttribute("aria-expanded", "false");
+      trigger.innerHTML = '<span class="auth-theme__trigger-icon" aria-hidden="true"></span><span class="auth-theme__trigger-label">Appearance</span>';
+      left.insertBefore(trigger, left.firstChild);
+    }
+    var mode = $("#auth-modal-mode", card);
+    if (mode && mode.parentNode !== left) left.appendChild(mode);
+    var close = $(".auth-modal__close", card);
+    if (close && close.parentNode !== toolbar) toolbar.appendChild(close);
+    var menu = $("#auth-theme-menu", toolbar);
+    if (!menu) {
+      menu = document.createElement("div");
       menu.className = "auth-theme__menu";
       menu.id = "auth-theme-menu";
       menu.hidden = true;
       menu.setAttribute("aria-label", "Choose an appearance");
       var themes = [
-        ["dark","Dark","moon"],["light","Light","sun"],["oled","OLED","oled"],
-        ["midnight","Midnight","sparkles"],["forest","Forest","leaf"],["ocean","Ocean","waves"],
-        ["sand","Sand","sand"],["rose","Rose","flower"],["slate","Slate","cloud"],["system","System","system"]
+        ["dark","Dark"],["light","Light"],["oled","OLED"],["midnight","Midnight"],
+        ["forest","Forest"],["ocean","Ocean"],["sand","Sand"],["rose","Rose"],
+        ["slate","Slate"],["system","System"]
       ];
       themes.forEach(function(item) {
         var option = document.createElement("button");
@@ -105,37 +113,47 @@
         menu.appendChild(option);
       });
       toolbar.appendChild(menu);
-      themeButton.addEventListener("click", function(event) {
+    }
+    if (!trigger.dataset.themeBound) {
+      trigger.dataset.themeBound = "true";
+      trigger.addEventListener("click", function(event) {
         event.stopPropagation();
         menu.hidden = !menu.hidden;
-        themeButton.setAttribute("aria-expanded", String(!menu.hidden));
+        trigger.setAttribute("aria-expanded", String(!menu.hidden));
       });
+    }
+    if (!menu.dataset.themeBound) {
+      menu.dataset.themeBound = "true";
       menu.addEventListener("click", function(event) {
         var option = event.target.closest("[data-theme]");
         if (!option) return;
         applyAuthTheme(option.dataset.theme);
-        try { localStorage.setItem("veyrion.auth.theme", option.dataset.theme); } catch (_) {}
-        try { document.cookie = "veyrion_auth_theme=" + encodeURIComponent(option.dataset.theme) + "; Max-Age=31536000; Path=/; SameSite=Lax; Secure"; } catch (_) {}
         menu.hidden = true;
-        themeButton.setAttribute("aria-expanded", "false");
+        trigger.setAttribute("aria-expanded", "false");
       });
+    }
+    if (!toolbar.dataset.themeOutsideBound) {
+      toolbar.dataset.themeOutsideBound = "true";
       document.addEventListener("click", function(event) {
         if (!toolbar.contains(event.target)) {
           menu.hidden = true;
-          themeButton.setAttribute("aria-expanded", "false");
+          trigger.setAttribute("aria-expanded", "false");
         }
       });
       document.addEventListener("keydown", function(event) {
         if (event.key === "Escape" && !menu.hidden) {
           menu.hidden = true;
-          themeButton.setAttribute("aria-expanded", "false");
-          themeButton.focus();
+          trigger.setAttribute("aria-expanded", "false");
+          trigger.focus();
         }
       });
     }
-    var saved = "dark";
+    var saved = "";
     try { saved = localStorage.getItem("veyrion.auth.theme") || ""; } catch (_) {}
-    if (!saved) { var match = document.cookie.match(/(?:^|; )veyrion_auth_theme=([^;]+)/); if (match) saved = decodeURIComponent(match[1]); }
+    if (!saved) {
+      var match = document.cookie.match(/(?:^|; )veyrion_auth_theme=([^;]+)/);
+      if (match) { try { saved = decodeURIComponent(match[1]); } catch (_) {} }
+    }
     applyAuthTheme(saved || "dark");
   }
 
@@ -163,7 +181,8 @@
       trigger.title = "Appearance: " + theme.charAt(0).toUpperCase() + theme.slice(1);
       trigger.setAttribute("aria-label", "Appearance: " + theme + ". Choose another theme.");
     }
-    Array.prototype.forEach.call($("#auth-theme-menu").querySelectorAll("[data-theme]"), function(option) {
+    var menu = $("#auth-theme-menu");
+    if (menu) Array.prototype.forEach.call(menu.querySelectorAll("[data-theme]"), function(option) {
       option.setAttribute("aria-pressed", String(option.dataset.theme === theme));
     });
     try { localStorage.setItem("veyrion.auth.theme", theme); } catch (_) {}
@@ -1414,8 +1433,8 @@
     safe(initDocsSearch);
     safe(initReadingProgress);
     safe(initStatusDashboard);
-    safe(initPremiumInteractions);
-    safe(initSpatialInteractions);
+    if (typeof initPremiumInteractions === "function") safe(initPremiumInteractions);
+    if (typeof initSpatialInteractions === "function") safe(initSpatialInteractions);
   });
 
 })();
