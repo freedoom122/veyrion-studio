@@ -66,6 +66,8 @@ async function main() {
     .split(',')
     .map((origin) => origin.trim().replace(/\/$/, ''))
     .filter(Boolean);
+  const productionOrigins = ['https://veyrionstudios.com', 'https://www.veyrionstudios.com'];
+  const allowedOrigins = Array.from(new Set(configuredOrigins.concat(productionOrigins)));
 
   if (process.env.NODE_ENV === 'production' && configuredOrigins.length === 0) {
     throw new Error('CORS_ORIGIN or FRONTEND_URL must be configured in production.');
@@ -74,7 +76,7 @@ async function main() {
   app.use(cors({
     origin(origin, callback) {
       if (!origin) return callback(null, true);
-      if (configuredOrigins.includes(origin)) return callback(null, true);
+      if (allowedOrigins.includes(origin)) return callback(null, true);
       return callback(new Error('Origin is not allowed by CORS'));
     },
     credentials: true,
