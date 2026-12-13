@@ -3672,3 +3672,69 @@ select:disabled,
   box-shadow: 0 0 0 1000px #171816 inset !important;
   transition: background-color 99999s ease-out 0s;
 }
+
+
+/* ============================================================
+   VEYRION ACCOUNT APPEARANCE — 10 PERSONAL THEMES
+   Scoped to the account dialog so the main site identity stays intact.
+   ============================================================ */
+.auth-modal__card {
+  --auth-bg:#111411; --auth-panel:#191e19; --auth-text:#f1ede4;
+  --auth-muted:#aaa99f; --auth-line:rgba(239,231,216,.18);
+  --auth-accent:#cf7558; --auth-button:#cf7558; --auth-button-text:#17110e;
+  background:var(--auth-bg)!important; color:var(--auth-text)!important;
+  border-color:var(--auth-line)!important; transition:background .22s ease,color .22s ease,border-color .22s ease;
+}
+.auth-modal__card[data-theme="light"] {--auth-bg:#f2f0e9;--auth-panel:#fffefa;--auth-text:#20211e;--auth-muted:#686a65;--auth-line:rgba(32,33,30,.2);--auth-accent:#93634c;--auth-button:#1b1c19;--auth-button-text:#f7f5ef}
+.auth-modal__card[data-theme="oled"] {--auth-bg:#000;--auth-panel:#080808;--auth-text:#f8f8f8;--auth-muted:#a2a2a2;--auth-line:rgba(255,255,255,.2);--auth-accent:#d4bdff;--auth-button:#f4f4f4;--auth-button-text:#050505}
+.auth-modal__card[data-theme="midnight"] {--auth-bg:#111126;--auth-panel:#1b1b38;--auth-text:#f0efff;--auth-muted:#b4b2d1;--auth-line:rgba(190,181,255,.2);--auth-accent:#b9a8ff;--auth-button:#b9a8ff;--auth-button-text:#141126}
+.auth-modal__card[data-theme="forest"] {--auth-bg:#101a14;--auth-panel:#19271e;--auth-text:#edf5ed;--auth-muted:#aab9aa;--auth-line:rgba(174,211,178,.2);--auth-accent:#a8c99c;--auth-button:#a8c99c;--auth-button-text:#101a14}
+.auth-modal__card[data-theme="ocean"] {--auth-bg:#0d1922;--auth-panel:#142633;--auth-text:#edf6fb;--auth-muted:#a9bdc9;--auth-line:rgba(153,205,225,.2);--auth-accent:#82cce3;--auth-button:#82cce3;--auth-button-text:#0b1820}
+.auth-modal__card[data-theme="sand"] {--auth-bg:#211b14;--auth-panel:#30271d;--auth-text:#f5ead8;--auth-muted:#c4b39b;--auth-line:rgba(231,202,162,.2);--auth-accent:#dfb77d;--auth-button:#dfb77d;--auth-button-text:#21180e}
+.auth-modal__card[data-theme="rose"] {--auth-bg:#21151b;--auth-panel:#30202a;--auth-text:#f8edf1;--auth-muted:#c9aeb9;--auth-line:rgba(235,174,197,.2);--auth-accent:#e5a5bd;--auth-button:#e5a5bd;--auth-button-text:#21151b}
+.auth-modal__card[data-theme="slate"] {--auth-bg:#171c24;--auth-panel:#222a35;--auth-text:#edf1f7;--auth-muted:#b0bac8;--auth-line:rgba(190,205,226,.2);--auth-accent:#a8bfdc;--auth-button:#a8bfdc;--auth-button-text:#151b23}
+.auth-modal__card[data-theme="system"] {--auth-bg:#111411;--auth-panel:#191e19;--auth-text:#f1ede4;--auth-muted:#aaa99f;--auth-line:rgba(239,231,216,.18);--auth-accent:#cf7558;--auth-button:#cf7558;--auth-button-text:#17110e}
+@media (prefers-color-scheme:light) {
+  .auth-modal__card[data-theme="system"] {--auth-bg:#f2f0e9;--auth-panel:#fffefa;--auth-text:#20211e;--auth-muted:#686a65;--auth-line:rgba(32,33,30,.2);--auth-accent:#93634c;--auth-button:#1b1c19;--auth-button-text:#f7f5ef}
+}
+.auth-modal__toolbar {position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:42px;margin:-4px 0 24px}
+.auth-modal__toolbar-left {display:flex;align-items:center;gap:14px;min-width:0}
+.auth-modal__toolbar #auth-modal-mode {margin:0;color:var(--auth-muted)!important}
+.auth-modal__toolbar .auth-modal__close {position:static;flex:0 0 42px;border:1px solid var(--auth-line)!important;color:var(--auth-text)!important;background:transparent!important;display:grid;place-items:center}
+.auth-theme__trigger {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:38px;height:38px;padding:0 10px;border:1px solid var(--auth-line);background:var(--auth-panel);color:var(--auth-text);cursor:pointer;transition:border-color .2s,background .2s}
+.auth-theme__trigger:hover,.auth-theme__trigger[aria-expanded="true"] {border-color:var(--auth-accent)}
+.auth-theme__trigger-icon,.auth-theme__trigger-icon svg {display:block;width:17px;height:17px}
+.auth-theme__trigger-icon svg {fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.auth-theme__trigger-label {font:500 9px var(--font-mono);letter-spacing:.1em;text-transform:uppercase}
+.auth-theme__menu {position:absolute;z-index:20;top:calc(100% + 9px);left:0;width:min(330px,calc(100vw - 64px));padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--auth-panel);border:1px solid var(--auth-line);box-shadow:0 18px 48px rgba(0,0,0,.32)}
+.auth-theme__menu[hidden] {display:none}
+.auth-theme__option {display:flex;align-items:center;gap:9px;min-width:0;padding:9px 8px;text-align:left;background:transparent;border:1px solid transparent;color:var(--auth-text);font:500 11px var(--font-body);cursor:pointer}
+.auth-theme__option:hover,.auth-theme__option[aria-pressed="true"] {background:var(--auth-bg);border-color:var(--auth-line)}
+.auth-theme__swatch {width:15px;height:15px;flex:0 0 15px;border-radius:50%;border:1px solid rgba(127,127,127,.35);background:#111}
+.auth-theme__swatch--dark {background:#171c17}.auth-theme__swatch--light {background:#f2f0e9}
+.auth-theme__swatch--oled {background:#000}.auth-theme__swatch--midnight {background:#29254d}
+.auth-theme__swatch--forest {background:#203b29}.auth-theme__swatch--ocean {background:#1b465b}
+.auth-theme__swatch--sand {background:#8c6b42}.auth-theme__swatch--rose {background:#784052}
+.auth-theme__swatch--slate {background:#52647c}.auth-theme__swatch--system {background:linear-gradient(90deg,#f2f0e9 50%,#171c17 50%)}
+.auth-theme__check {margin-left:auto;color:var(--auth-accent);opacity:0}
+.auth-theme__option[aria-pressed="true"] .auth-theme__check {opacity:1}
+.auth-modal__card h2 {color:var(--auth-text)!important}
+.auth-modal__card .auth-modal__sub,.auth-modal__card .auth-modal__note {color:var(--auth-muted)!important}
+.auth-modal__card .field label {color:var(--auth-muted)!important}
+.auth-modal__card .field input,.auth-modal__card .field select,.auth-modal__card .field textarea {
+  background:var(--auth-panel)!important;background-color:var(--auth-panel)!important;
+  color:var(--auth-text)!important;-webkit-text-fill-color:var(--auth-text)!important;
+  caret-color:var(--auth-accent)!important;border-color:var(--auth-line)!important;color-scheme:dark;
+}
+.auth-modal__card[data-theme="light"] .field input,.auth-modal__card[data-theme="light"] .field select,.auth-modal__card[data-theme="light"] .field textarea,
+.auth-modal__card[data-theme="system"] .field input,.auth-modal__card[data-theme="system"] .field select,.auth-modal__card[data-theme="system"] .field textarea {color-scheme:light}
+.auth-modal__card .field input::placeholder,.auth-modal__card .field textarea::placeholder {color:var(--auth-muted)!important;-webkit-text-fill-color:var(--auth-muted)!important;opacity:1}
+.auth-modal__card .field input:focus,.auth-modal__card .field select:focus,.auth-modal__card .field textarea:focus {border-color:var(--auth-accent)!important;outline:2px solid color-mix(in srgb,var(--auth-accent) 22%,transparent);outline-offset:1px}
+.auth-modal__card .btn--primary {background:var(--auth-button)!important;border-color:var(--auth-button)!important;color:var(--auth-button-text)!important}
+.auth-modal__card .auth-switch {color:var(--auth-accent)!important}
+.auth-modal__card .auth-error {color:#e6a39a}
+@media(max-width:520px) {
+  .auth-modal__toolbar {margin-bottom:20px}
+  .auth-theme__trigger-label {display:none}
+  .auth-theme__menu {width:min(310px,calc(100vw - 48px))}
+}
