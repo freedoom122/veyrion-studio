@@ -193,7 +193,7 @@
     if (!$("#auth-modal")) {
       var modal = document.createElement("div");
       modal.className = "auth-modal"; modal.id = "auth-modal"; modal.hidden = true;
-      modal.innerHTML = '<div class="auth-modal__backdrop" data-auth-close></div><section class="auth-modal__card" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title"><button class="auth-modal__close" type="button" data-auth-close aria-label="Close">×</button><p class="section__label" id="auth-modal-mode">ACCOUNT ACCESS</p><h2 id="auth-modal-title">Welcome back.</h2><p class="auth-modal__sub" id="auth-modal-sub">Sign in to continue.</p><form id="auth-login-form" class="auth-form"><div class="field"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div class="field"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button class="btn btn--primary" type="submit">Sign in</button><p class="auth-error" id="auth-login-error" role="alert"></p></form><form id="auth-signup-form" class="auth-form" hidden><div class="field"><label for="auth-name">Name</label><input id="auth-name" type="text" autocomplete="name" minlength="2" required></div><div class="field"><label for="auth-signup-email">Email</label><input id="auth-signup-email" type="email" autocomplete="email" required></div><div class="field"><label for="auth-company">Company</label><input id="auth-company" type="text" autocomplete="organization" minlength="2" required></div><div class="field"><label for="auth-signup-password">Password</label><input id="auth-signup-password" type="password" autocomplete="new-password" minlength="14" required><p class="field-help">At least 14 characters.</p></div><button class="btn btn--primary" type="submit">Create account</button><p class="auth-error" id="auth-signup-error" role="status"></p></form><button class="auth-switch" id="auth-switch" type="button">Need an account? Create one</button><p class="auth-modal__note">Your account keeps enquiries and call requests attached to you.</p></section>';
+      modal.innerHTML = '<div class="auth-modal__backdrop" data-auth-close></div><section class="auth-modal__card" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title"><button class="auth-modal__close" type="button" data-auth-close aria-label="Close">×</button><p class="section__label" id="auth-modal-mode">ACCOUNT ACCESS</p><h2 id="auth-modal-title">Welcome back.</h2><p class="auth-modal__sub" id="auth-modal-sub">Sign in to continue.</p><form id="auth-login-form" class="auth-form"><div class="field"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div class="field"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button class="btn btn--primary" type="submit">Sign in</button><p class="auth-error" id="auth-login-error" role="alert"></p></form><form id="auth-signup-form" class="auth-form" hidden><div class="field"><label for="auth-name">Name</label><input id="auth-name" type="text" autocomplete="name" minlength="2" required></div><div class="field"><label for="auth-signup-email">Email</label><input id="auth-signup-email" type="email" autocomplete="email" required></div><div class="field"><label for="auth-company">Company</label><input id="auth-company" type="text" autocomplete="organization" placeholder="Optional"></div><div class="field"><label for="auth-signup-password">Password</label><input id="auth-signup-password" type="password" autocomplete="new-password" minlength="14" required><p class="field-help">At least 14 characters.</p></div><button class="btn btn--primary" type="submit">Create account</button><p class="auth-error" id="auth-signup-error" role="status"></p></form><button class="auth-switch" id="auth-switch" type="button">Need an account? Create one</button><p class="auth-modal__note">Your account keeps enquiries and call requests attached to you.</p></section>';
       document.body.appendChild(modal);
     }
     if (window.VeyrionTheme) window.VeyrionTheme.apply(window.VeyrionTheme.get(), false);
@@ -380,8 +380,39 @@
 
     $("#auth-login-form").addEventListener("submit",function(event){
       event.preventDefault(); var button=$("button[type=submit]",event.currentTarget); var error=$("#auth-login-error"); error.textContent=""; if(button){button.disabled=true;button.textContent="Signing in…";}
-      authRequest("/auth/v1/token?grant_type=password",{email:$("#auth-email").value.trim(),password:$("#auth-password").value})
-        .then(function(data){if(!setCustomerSession(data))throw new Error("No session was returned. Please try again.");closeAuth();})
+      var email = $("#auth-email").value.trim();
+      var password = $("#auth-password").value;
+      function finishLogin(data) {
+        if (!setCustomerSession(data)) throw new Error("No session was returned. Please try again.");
+        closeAuth();
+      }
+      authRequest("/auth/v1/token?grant_type=password",{email:email,password:password})
+        .then(finishLogin)
+        .catch(function(err){
+          if (!/invalid login credentials/i.test(err.message || "")) throw err;
+          return fetch(RENDER_BACKEND + "/api/v1/auth/login", {
+            method:"POST", headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({email:email,password:password}), cache:"no-store"
+          }).then(function(response){
+            return response.json().catch(function(){return {};}).then(function(payload){
+              if (!response.ok) {
+                if (response.status === 401) throw new Error("Invalid email or password.");
+                throw new Error("We could not verify your previous account. Please try again shortly.");
+              }
+              return payload;
+            });
+          }).then(function(payload){
+            var legacyUser = payload && payload.data && payload.data.user || {};
+            var redirect = "/auth/v1/signup?redirect_to=" + encodeURIComponent(location.origin + "/");
+            return authRequest(redirect, {
+              email:email, password:password,
+              data:{full_name:legacyUser.name || email.split("@")[0],company:legacyUser.company || ""}
+            });
+          }).then(function(data){
+            if (!setCustomerSession(data)) throw new Error("Your previous account was verified, but automatic migration could not finish. Contact support.");
+            closeAuth();
+          });
+        })
         .catch(function(err){error.textContent=err.message||"We could not sign you in.";})
         .finally(function(){if(button){button.disabled=false;button.textContent="Sign in";}});
     });
