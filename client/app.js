@@ -132,8 +132,9 @@
       });
     }
     var saved = "dark";
-    try { saved = localStorage.getItem("veyrion.auth.theme") || "dark"; } catch (_) {}
-    applyAuthTheme(saved);
+    try { saved = localStorage.getItem("veyrion.auth.theme") || ""; } catch (_) {}
+    if (!saved) { var match = document.cookie.match(/(?:^|; )veyrion_auth_theme=([^;]+)/); if (match) saved = decodeURIComponent(match[1]); }
+    applyAuthTheme(saved || "dark");
   }
 
   function applyAuthTheme(theme) {
@@ -164,6 +165,7 @@
       option.setAttribute("aria-pressed", String(option.dataset.theme === theme));
     });
     try { localStorage.setItem("veyrion.auth.theme", theme); } catch (_) {}
+    try { document.cookie = "veyrion_auth_theme=" + encodeURIComponent(theme) + "; Max-Age=31536000; Path=/; SameSite=Lax; Secure"; } catch (_) {}
   }
 
   function ensureAuthUI() {
@@ -335,7 +337,7 @@
   }
 
   function initCustomerAuth() {
-    ensureAuthUI(); restoreCustomerSession();
+    ensureAuthUI(); window.veyrionOpenAuth = openAuth; restoreCustomerSession();
     $$("[data-auth-open]").forEach(function(el){el.addEventListener("click",function(){openAuth("login");});});
     $$("[data-auth-signup]").forEach(function(el){el.addEventListener("click",function(){openAuth("signup");});});
     ["#auth-logout","[data-auth-logout]"].forEach(function(sel){$$(sel).forEach(function(el){el.addEventListener("click",function(){authRequest("/auth/v1/logout",{},currentAccessToken).catch(function(){}).finally(function(){clearCustomerSession();closeAuth();});});});});
