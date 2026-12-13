@@ -61,6 +61,111 @@
     authRequest("/auth/v1/token?grant_type=refresh_token", {refresh_token:stored.refresh_token})
       .then(setCustomerSession).catch(clearCustomerSession);
   }
+  function setupAuthThemeUI() {
+    var modal = $("#auth-modal");
+    var card = modal && $(".auth-modal__card", modal);
+    if (!card) return;
+    var toolbar = $(".auth-modal__toolbar", card);
+    if (!toolbar) {
+      toolbar = document.createElement("div");
+      toolbar.className = "auth-modal__toolbar";
+      var left = document.createElement("div");
+      left.className = "auth-modal__toolbar-left";
+      var themeButton = document.createElement("button");
+      themeButton.type = "button";
+      themeButton.className = "auth-theme__trigger";
+      themeButton.id = "auth-theme-trigger";
+      themeButton.setAttribute("aria-label", "Choose appearance");
+      themeButton.setAttribute("aria-haspopup", "true");
+      themeButton.setAttribute("aria-expanded", "false");
+      themeButton.innerHTML = '<span class="auth-theme__trigger-icon" aria-hidden="true"></span><span class="auth-theme__trigger-label">Appearance</span>';
+      var mode = $("#auth-modal-mode", card);
+      var close = $(".auth-modal__close", card);
+      left.appendChild(themeButton);
+      if (mode) left.appendChild(mode);
+      if (close) toolbar.appendChild(close);
+      toolbar.insertBefore(left, toolbar.firstChild);
+      card.insertBefore(toolbar, card.firstChild);
+      var menu = document.createElement("div");
+      menu.className = "auth-theme__menu";
+      menu.id = "auth-theme-menu";
+      menu.hidden = true;
+      menu.setAttribute("aria-label", "Choose an appearance");
+      var themes = [
+        ["dark","Dark","moon"],["light","Light","sun"],["oled","OLED","oled"],
+        ["midnight","Midnight","sparkles"],["forest","Forest","leaf"],["ocean","Ocean","waves"],
+        ["sand","Sand","sand"],["rose","Rose","flower"],["slate","Slate","cloud"],["system","System","system"]
+      ];
+      themes.forEach(function(item) {
+        var option = document.createElement("button");
+        option.type = "button";
+        option.className = "auth-theme__option";
+        option.dataset.theme = item[0];
+        option.innerHTML = '<span class="auth-theme__swatch auth-theme__swatch--' + item[0] + '" aria-hidden="true"></span><span>' + item[1] + '</span><span class="auth-theme__check" aria-hidden="true">✓</span>';
+        menu.appendChild(option);
+      });
+      toolbar.appendChild(menu);
+      themeButton.addEventListener("click", function(event) {
+        event.stopPropagation();
+        menu.hidden = !menu.hidden;
+        themeButton.setAttribute("aria-expanded", String(!menu.hidden));
+      });
+      menu.addEventListener("click", function(event) {
+        var option = event.target.closest("[data-theme]");
+        if (!option) return;
+        applyAuthTheme(option.dataset.theme);
+        menu.hidden = true;
+        themeButton.setAttribute("aria-expanded", "false");
+      });
+      document.addEventListener("click", function(event) {
+        if (!toolbar.contains(event.target)) {
+          menu.hidden = true;
+          themeButton.setAttribute("aria-expanded", "false");
+        }
+      });
+      document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape" && !menu.hidden) {
+          menu.hidden = true;
+          themeButton.setAttribute("aria-expanded", "false");
+          themeButton.focus();
+        }
+      });
+    }
+    var saved = "dark";
+    try { saved = localStorage.getItem("veyrion.auth.theme") || "dark"; } catch (_) {}
+    applyAuthTheme(saved);
+  }
+
+  function applyAuthTheme(theme) {
+    var allowed = ["dark","light","oled","midnight","forest","ocean","sand","rose","slate","system"];
+    if (allowed.indexOf(theme) === -1) theme = "dark";
+    var card = $("#auth-modal .auth-modal__card");
+    if (!card) return;
+    card.dataset.theme = theme;
+    var icons = {
+      dark:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.6 8.6 0 0 1 8.9 3.8 8.8 8.8 0 1 0 20.2 15.1Z"/></svg>',
+      light:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>',
+      oled:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/></svg>',
+      midnight:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 1.7 6.3L20 10l-6.3 1.7L12 18l-1.7-6.3L4 10l6.3-1.7L12 2Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/></svg>',
+      forest:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4C11 4 5 7 5 14a6 6 0 0 0 6 6c7 0 9-7 9-16Z"/><path d="M3 21c4-6 8-9 14-13"/></svg>',
+      ocean:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 14c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/></svg>',
+      sand:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M3 20h18M5 16h14"/></svg>',
+      rose:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-5-7 2-10 4-6 5-1 6 6-1 7 7 2 4 9-1 7-3 5-9 1-6-4-6-3-2-9 4-4Z"/><circle cx="12" cy="12" r="2"/></svg>',
+      slate:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18h12a4 4 0 0 0 .4-8A6.5 6.5 0 0 0 6 9a4.5 4.5 0 0 0 0 9Z"/></svg>',
+      system:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18V3Z"/><circle cx="12" cy="12" r="9"/></svg>'
+    };
+    var trigger = $("#auth-theme-trigger");
+    if (trigger) {
+      trigger.querySelector(".auth-theme__trigger-icon").innerHTML = icons[theme];
+      trigger.title = "Appearance: " + theme.charAt(0).toUpperCase() + theme.slice(1);
+      trigger.setAttribute("aria-label", "Appearance: " + theme + ". Choose another theme.");
+    }
+    $("#auth-theme-menu [data-theme]").forEach(function(option) {
+      option.setAttribute("aria-pressed", String(option.dataset.theme === theme));
+    });
+    try { localStorage.setItem("veyrion.auth.theme", theme); } catch (_) {}
+  }
+
   function ensureAuthUI() {
     if (!$("#auth-modal")) {
       var modal = document.createElement("div");
@@ -68,6 +173,7 @@
       modal.innerHTML = '<div class="auth-modal__backdrop" data-auth-close></div><section class="auth-modal__card" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title"><button class="auth-modal__close" type="button" data-auth-close aria-label="Close">×</button><p class="section__label" id="auth-modal-mode">ACCOUNT ACCESS</p><h2 id="auth-modal-title">Welcome back.</h2><p class="auth-modal__sub" id="auth-modal-sub">Sign in to continue.</p><form id="auth-login-form" class="auth-form"><div class="field"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div class="field"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button class="btn btn--primary" type="submit">Sign in</button><p class="auth-error" id="auth-login-error" role="alert"></p></form><form id="auth-signup-form" class="auth-form" hidden><div class="field"><label for="auth-name">Name</label><input id="auth-name" type="text" autocomplete="name" minlength="2" required></div><div class="field"><label for="auth-signup-email">Email</label><input id="auth-signup-email" type="email" autocomplete="email" required></div><div class="field"><label for="auth-company">Company</label><input id="auth-company" type="text" autocomplete="organization" minlength="2" required></div><div class="field"><label for="auth-signup-password">Password</label><input id="auth-signup-password" type="password" autocomplete="new-password" minlength="14" required><p class="field-help">At least 14 characters.</p></div><button class="btn btn--primary" type="submit">Create account</button><p class="auth-error" id="auth-signup-error" role="status"></p></form><button class="auth-switch" id="auth-switch" type="button">Need an account? Create one</button><p class="auth-modal__note">Your account keeps enquiries and call requests attached to you.</p></section>';
       document.body.appendChild(modal);
     }
+    setupAuthThemeUI();
     var headerRight = $(".header__right");
     if (headerRight && !$(".header__account", headerRight)) {
       var accountLink = document.createElement("a");
