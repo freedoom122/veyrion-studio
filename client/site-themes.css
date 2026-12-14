@@ -105,3 +105,108 @@ html[data-veyrion-theme] .site-theme-control {position:relative;display:flex;ali
 @media(max-width:900px){.site-theme-trigger{width:36px;height:36px}.site-theme-menu{left:-8px}}
 @media(max-width:520px){.site-theme-menu{left:50%;transform:translateX(-50%);width:min(300px,calc(100vw - 24px))}.header__inner>.site-theme-control{margin-right:0}}
 .site-theme-fallback {position:fixed;top:12px;right:12px;z-index:1000}
+
+/* These editorial surfaces previously used fixed light or dark colors.
+   Pair each themed background with its own text and border tokens. */
+html[data-veyrion-theme] {
+  --panel-ink:var(--text);
+  --panel-muted:var(--text-2);
+  --panel-rule:var(--border);
+}
+html[data-veyrion-theme] :is(.service-showcase,.service-list) {
+  background:var(--border)!important;
+  border-color:var(--border)!important;
+}
+html[data-veyrion-theme] .service-showcase__lead,
+html[data-veyrion-theme] .service-list a {
+  background:var(--surface)!important;
+  color:var(--text)!important;
+}
+html[data-veyrion-theme] .service-list a:hover,
+html[data-veyrion-theme] .service-list a:focus-visible {
+  background:var(--elevated)!important;
+}
+html[data-veyrion-theme] .service-showcase__lead .section__label,
+html[data-veyrion-theme] .service-showcase__lead p:not(.section__label),
+html[data-veyrion-theme] :is(.service-list) small {
+  color:var(--text-2)!important;
+}
+html[data-veyrion-theme] :is(.section--alt,.section--lab,.footer,.page-hero) {
+  background:var(--bg-2)!important;
+  border-color:var(--border)!important;
+  color:var(--text)!important;
+}
+html[data-veyrion-theme] .section :is(h2,h3) {color:var(--text)!important}
+html[data-veyrion-theme] .section :is(p,.section__label) {color:var(--text-2)!important}
+html[data-veyrion-theme] :is(.section__title em,.bento-card__num,.lab-node__title) {color:var(--accent)!important}
+html[data-veyrion-theme] .reset-shell {background:var(--site-body-bg)!important}
+html[data-veyrion-theme] .reset-card {
+  background:var(--surface)!important;
+  color:var(--text)!important;
+  border-color:var(--border)!important;
+}
+html[data-veyrion-theme] .contact-page__form-wrap .field :is(input,textarea,select) {
+  background:var(--elevated)!important;
+  color:var(--text)!important;
+  -webkit-text-fill-color:var(--text)!important;
+  color-scheme:inherit!important;
+  border-color:var(--border-2)!important;
+  caret-color:var(--accent)!important;
+}
+html[data-veyrion-theme] .contact-page__form-wrap .field :is(input,textarea)::placeholder {
+  color:var(--text-3)!important;
+  -webkit-text-fill-color:var(--text-3)!important;
+}
+html[data-veyrion-theme],
+html:not([data-veyrion-theme]) {
+  background-color:var(--bg);
+  color:var(--text);
+}
+html:not([data-veyrion-theme]) body {
+  color-scheme:dark;
+  background:var(--site-body-bg)!important;
+  color:var(--text)!important;
+}
+html[data-veyrion-theme] .footer :is(.footer__brand,.footer__nav a,.footer__social a) {
+  color:var(--text)!important;
+}
+html[data-veyrion-theme] .footer :is(.footer__nav a,.footer__social a):hover {
+  color:var(--accent)!important;
+}
+html[data-veyrion-theme] :is(.field select,.estimator__select) {
+  color-scheme:inherit!important;
+  background-color:var(--elevated)!important;
+  color:var(--text)!important;
+  -webkit-text-fill-color:var(--text)!important;
+  border-color:var(--border-2)!important;
+}
+html[data-veyrion-theme] :is(.field select,.estimator__select) :is(option,optgroup) {
+  background:var(--elevated)!important;
+  color:var(--text)!important;
+}
+html[data-veyrion-theme] :is(.field select,.estimator__select) option:checked {
+  background:var(--surface)!important;
+  color:var(--text)!important;
+}
+html[data-veyrion-theme] .contact-page__form-wrap .field :is(input,textarea,select):focus-visible {
+  outline:2px solid var(--accent)!important;
+  outline-offset:2px!important;
+  border-color:var(--accent)!important;
+}
+html[data-veyrion-theme] :is(.system-lab,.lab-node) {
+  background:var(--surface)!important;
+  border-color:var(--border)!important;
+}
+html[data-veyrion-theme] .system-lab__stage {background:var(--bg)!important}
+html[data-veyrion-theme] :is(.system-lab__topline,.system-lab__controls,.lab-tab) {
+  color:var(--text-2)!important;
+  border-color:var(--border)!important;
+}
+html[data-veyrion-theme] :is(.lab-tab.is-active,.lab-tab:hover) {
+  background:var(--elevated)!important;
+  color:var(--text)!important;
+}
+html[data-veyrion-theme] :is(.lab-tab span,.lab-node__index) {color:var(--accent)!important}
+html[data-veyrion-theme] :is(.lab-node__body,.lab-readout,.lab-stage-caption) {color:var(--text-2)!important}
+html[data-veyrion-theme] .lab-path--base {stroke:var(--border-2)!important}
+html[data-veyrion-theme] .lab-path--active {stroke:var(--accent)!important}
