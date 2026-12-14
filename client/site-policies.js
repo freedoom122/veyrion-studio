@@ -5,6 +5,7 @@
   var version = "2026-12-13";
   var key = "veyrion.siteTerms";
   var memory = null;
+  var retention = 180 * 24 * 60 * 60 * 1000;
   var dialog, reason, previousFocus;
   var legal = /^\/(?:terms|privacy|cookies)(?:\.html)?\/?$/i.test(location.pathname);
   var accountControl = "[data-auth-open],[data-auth-signup],#auth-social-options button";
@@ -16,7 +17,13 @@
       var value = localStorage.getItem(key);
       if (value) saved = JSON.parse(value);
     } catch (_) {}
-    return saved && saved.version === version && /^(accepted|browse)$/.test(saved.choice) ? saved : null;
+    if (saved && saved.version === version && /^(accepted|browse)$/.test(saved.choice)) {
+      var age = Date.now() - Date.parse(saved.chosenAt);
+      if (age >= 0 && age < retention) return saved;
+    }
+    memory = null;
+    if (saved) { try { localStorage.removeItem(key); } catch (_) {} }
+    return null;
   }
   function accepted() {
     var saved = read();

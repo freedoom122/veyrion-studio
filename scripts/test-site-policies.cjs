@@ -21,3 +21,10 @@ for(const p of ["/terms","/privacy.html","/cookies/"]){const legal=make(p);A.equ
 const rejectedStorage=make("/",new Map(),true);rejectedStorage.choose("accepted");A.equal(rejectedStorage.window.VeyrionPolicies.hasAccepted(),true);
 const old=make("/",new Map([["veyrion.siteTerms",JSON.stringify({version:"old",choice:"accepted"})]]));A.equal(old.window.VeyrionPolicies.hasAccepted(),false);A.equal(old.pane.open,true);
 console.log("PASS: policy links, public legal pages, versioned choice, declining blocks sign-in and enquiry UI, accepting opens them, no storage fallback, keyboard dismissal, and focus.");
+const expiry=180*24*60*60*1000;
+const record=age=>new Map([["veyrion.siteTerms",JSON.stringify({version:"2026-12-13",choice:"accepted",chosenAt:new Date(Date.now()-age).toISOString()})]]);
+A.equal(make("/",record(expiry-60000)).window.VeyrionPolicies.hasAccepted(),true);
+const expired=make("/",record(expiry+60000));
+A.equal(expired.window.VeyrionPolicies.hasAccepted(),false);
+A.equal(expired.pane.open,true);
+console.log("PASS: existing decisions survive until the cutoff and expire after 180 days.");

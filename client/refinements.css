@@ -3253,117 +3253,176 @@ html, body {
   --v-accent: #d79a82;
 }
 
-@media (max-width: 1100px) {
-  body.mobile-nav-open { overflow: hidden; }
+/* Header navigation: compact, non-modal disclosure. */
+.header__nav a {
+  position: relative;
+  transition: color .18s ease;
+}
+.header__nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 12px 0;
+  height: 1px;
+  background: var(--accent, #cf7558) !important;
+  transform: scaleX(0) !important;
+  transform-origin: left center !important;
+  transition: transform .18s ease !important;
+}
+.header__nav a:is(:hover, :focus-visible, .is-active)::after { transform: scaleX(1) !important; }
+.header__nav a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
-  .header__toggle {
-    color: var(--v-text) !important;
-    border-color: var(--v-line) !important;
-    background: transparent !important;
-  }
-
-  .mobile-nav {
+@media (max-width: 1180px) {
+  #mobile-menu.mobile-nav {
     position: fixed !important;
-    inset: 0 !important;
-    z-index: 9999 !important;
-    width: 100vw !important;
-    height: 100dvh !important;
-    max-height: none !important;
-    min-height: 100dvh !important;
+    inset: calc(var(--mobile-menu-header-bottom, var(--nav-h, 62px)) + 8px) max(10px, env(safe-area-inset-right)) auto auto !important;
+    z-index: 980 !important;
     box-sizing: border-box !important;
+    width: min(335px, calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right))) !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: min(440px, 68vh) !important;
+    max-height: min(440px, 68dvh, calc(100dvh - var(--mobile-menu-header-bottom, 62px) - 18px - env(safe-area-inset-bottom))) !important;
     overflow-y: auto !important;
     overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: center;
+    justify-content: initial !important;
+    gap: 8px !important;
+    padding: 9px !important;
+    background: var(--bg-2, #1d1f1c) !important;
+    color: var(--text, #eeece5) !important;
+    border: 1px solid var(--border-2, #52544d) !important;
+    border-radius: 16px;
+    box-shadow: 0 16px 42px rgba(0,0,0,.24) !important;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-7px) scale(.985) !important;
+    transform-origin: top right;
+    transition: opacity .16s ease, transform .18s cubic-bezier(.2,.8,.2,1), visibility 0s linear .18s !important;
+  }
+  #mobile-menu.mobile-nav[hidden] { display: none !important; }
+  #mobile-menu.mobile-nav.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none !important;
+    transition-delay: 0s !important;
+  }
+  #mobile-menu.mobile-nav::before { content: none !important; }
+  #mobile-menu .mobile-nav__eyebrow {
+    padding-inline: 10px;
+    color: var(--text-2, #c0c2ba);
+    font: 10px/1.2 var(--font-mono, monospace);
+    letter-spacing: .14em;
+  }
+  #mobile-menu > nav { grid-column: 1 / -1; display: grid; gap: 2px; min-width: 0; }
+  #mobile-menu nav > a {
     display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-start !important;
-    padding: calc(env(safe-area-inset-top) + 88px) clamp(24px, 7vw, 64px) calc(env(safe-area-inset-bottom) + 40px) !important;
-    gap: 0 !important;
-    background: var(--v-bg) !important;
-    color: var(--v-text) !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    transform: none !important;
-  }
-
-  .mobile-nav[hidden] { display: none !important; }
-  .mobile-nav::before { content: none !important; }
-
-  .mobile-nav__eyebrow {
-    display: block !important;
-    margin: 0 0 28px !important;
-    color: var(--v-muted) !important;
-    font: 10px/1 var(--font-mono, monospace) !important;
-    letter-spacing: .16em !important;
-    text-transform: uppercase !important;
-  }
-
-  .mobile-nav > nav {
-    display: flex !important;
-    flex-direction: column !important;
+    align-items: center;
+    justify-content: space-between;
     width: 100% !important;
-  }
-
-  .mobile-nav a {
-    display: block !important;
-    width: 100% !important;
-    max-width: none !important;
-    box-sizing: border-box !important;
-    padding: 15px 0 !important;
-    border-bottom: 1px solid var(--v-line) !important;
-    color: var(--v-text) !important;
-    background: transparent !important;
-    font-family: var(--font-display, sans-serif) !important;
-    font-size: clamp(31px, 8vw, 52px) !important;
-    font-weight: 400 !important;
-    line-height: 1 !important;
-    letter-spacing: -.025em !important;
-    text-decoration: none !important;
+    min-height: 44px;
+    margin: 0;
+    padding: 8px 10px !important;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: var(--text, #eeece5) !important;
+    font: 500 15px/1.3 var(--font-body, system-ui, sans-serif) !important;
+    letter-spacing: 0 !important;
     transform: none !important;
-    opacity: 1 !important;
+    opacity: 1;
+    transition: background .16s ease, border-color .16s ease !important;
   }
-
-  .mobile-nav a:hover,
-  .mobile-nav a:focus-visible {
-    color: var(--v-accent) !important;
-    opacity: 1 !important;
-    transform: none !important;
-    outline: none;
+  #mobile-menu nav > a[aria-current="page"] {
+    background: var(--accent-dim, rgba(207,117,88,.13)) !important;
+    border-color: var(--border-2, #52544d);
   }
-
-  .mobile-nav__close {
-    position: absolute !important;
-    top: calc(env(safe-area-inset-top) + 18px) !important;
-    right: clamp(20px, 6vw, 48px) !important;
+  #mobile-menu nav > a:is(:hover, :focus-visible) {
+    background: var(--surface, #282b25) !important;
+    border-color: var(--border-2, #52544d);
+  }
+  #mobile-menu nav > a::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    margin-inline: 8px 4px;
+    flex: none;
+    border-block-start: 1px solid currentColor;
+    border-inline-end: 1px solid currentColor;
+    transform: rotate(45deg);
+    opacity: .65;
+  }
+  #mobile-menu .mobile-nav__close {
+    position: static !important;
     width: 44px !important;
     height: 44px !important;
     margin: 0 !important;
-    border: 1px solid var(--v-line) !important;
-    background: transparent !important;
-    color: var(--v-text) !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    font: 24px/1 var(--font-mono, monospace) !important;
+    border: 1px solid var(--border-2, #52544d) !important;
+    border-radius: 9px;
+    color: inherit !important;
+    display: grid !important;
+    place-items: center;
+    font: 23px/1 system-ui, sans-serif;
   }
-
-  .mobile-nav__close:hover,
-  .mobile-nav__close:focus-visible {
-    color: var(--v-accent) !important;
-    border-color: rgba(215,154,130,.55) !important;
-    outline: none;
+  #mobile-menu :is(.mobile-nav__close, a):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
   }
 }
-
-@media (min-width: 1101px) {
-  .mobile-nav { display: none !important; }
+@media (min-width: 1181px) {
+  #mobile-menu.mobile-nav { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #mobile-menu.mobile-nav, #mobile-menu nav > a, .header__nav a, .header__nav a::after {
+    transition: none !important;
+  }
 }
 
-@media (max-width: 600px) {
-  .mobile-nav { padding-left: 22px !important; padding-right: 22px !important; }
-  .mobile-nav a { font-size: clamp(29px, 9vw, 43px) !important; }
-}
 
+/* The existing desktop page index remains the primary wide-screen navigation. */
+@media (min-width: 1181px) {
+  body .atlas-index {
+    color: var(--text, #eeece5);
+    background: var(--bg-2, #151814);
+    border-color: var(--border, #34382f);
+    min-height: 51px;
+  }
+  body .atlas-index__label { color: var(--text-2, #bdc3b9); }
+  body .atlas-index__links { gap: 5px; padding-block: 4px; }
+  body .atlas-index__links a {
+    min-height: 34px;
+    padding-inline: 12px;
+    border-radius: 8px;
+    color: var(--text-2, #bdc3b9);
+    font-size: 11px;
+    transform: translateY(0);
+    transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
+  }
+  body .atlas-index__links a:is(:hover, :focus-visible) {
+    background: var(--surface, #282b25);
+    color: var(--text, #eeece5);
+    border-color: var(--border-2, #52544d);
+    transform: translateY(-1px);
+  }
+  body .atlas-index__links a.is-active {
+    background: var(--accent-dim, rgba(158,174,145,.13));
+    border-color: var(--border-2, #52544d);
+    color: var(--text, #eeece5);
+  }
+  body .atlas-index__links a.is-active::before {
+    background: var(--accent, #9eae91);
+    box-shadow: none;
+  }
+  body .atlas-index__links a:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+}
+@media (max-width: 1180px) {
+  body .atlas-index { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body .atlas-index__links a { transition: none; transform: none !important; }
+}
 
 /* Official Veyrion identity */
 .header__brand { display: inline-flex; align-items: center; gap: 10px; }
