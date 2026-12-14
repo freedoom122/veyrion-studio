@@ -6,6 +6,9 @@ on:
     paths:
       - 'client/**'
       - 'server/**'
+      - 'server.js'
+      - 'package*.json'
+      - 'Dockerfile'
       - 'test/**'
       - 'scripts/**'
       - '.github/workflows/site-regressions.yml'
