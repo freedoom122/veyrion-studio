@@ -5,8 +5,23 @@
   var SOURCE_LANGUAGE = (document.documentElement.lang || 'en').split('-')[0].toLowerCase();
   var RAW_LANGUAGES = '🇿🇦|South Africa|Afrikaans|af;🇪🇹|Ethiopia|አማርኛ|am;🇸🇦|Saudi Arabia|العربية|ar;🇪🇸|Asturias|Asturianu|ast;🇦🇿|Azerbaijan|Azərbaycanca|az;🇷🇺|Russia|Башҡортса|ba;🇧🇾|Belarus|Беларуская|be;🇧🇬|Bulgaria|Български|bg;🇧🇩|Bangladesh|বাংলা|bn;🇫🇷|France|Brezhoneg|br;🇧🇦|Bosnia and Herzegovina|Bosanski|bs;🇪🇸|Catalonia|Català|ca;🇵🇭|Philippines|Cebuano|ceb;🇨🇿|Czechia|Čeština|cs;🇷🇺|Russia|Чӑвашла|cv;🏴|Wales|Cymraeg|cy;🇩🇰|Denmark|Dansk|da;🇩🇪|Germany|Deutsch|de;🇬🇷|Greece|Ελληνικά|el;🇺🇸|United States|English|en;🇪🇸|Spain|Español|es;🇪🇪|Estonia|Eesti|et;🇮🇷|Iran|فارسی|fa;🇬🇳|Guinea|Fulfulde|ff;🇫🇮|Finland|Suomi|fi;🇫🇷|France|Français|fr;🇳🇱|Netherlands|Frysk|fy;🇮🇪|Ireland|Gaeilge|ga;🏴|Scotland|Gàidhlig|gd;🇪🇸|Galicia|Galego|gl;🇵🇾|Paraguay|Avañe’ẽ|gn;🇮🇳|India|ગુજરાતી|gu;🇳🇬|Nigeria|Hausa|ha;🇮🇱|Israel|עברית|he;🇮🇳|India|हिन्दी|hi;🇭🇷|Croatia|Hrvatski|hr;🇭🇹|Haiti|Kreyòl ayisyen|ht;🇭🇺|Hungary|Magyar|hu;🇦🇲|Armenia|Հայերեն|hy;🇮🇩|Indonesia|Bahasa Indonesia|id;🇳🇬|Nigeria|Igbo|ig;🇵🇭|Philippines|Ilokano|ilo;🇮🇸|Iceland|Íslenska|is;🇮🇹|Italy|Italiano|it;🇯🇵|Japan|日本語|ja;🇮🇩|Indonesia|Basa Jawa|jv;🇬🇪|Georgia|ქართული|ka;🇰🇿|Kazakhstan|Қазақша|kk;🇰🇭|Cambodia|ខ្មែរ|km;🇮🇳|India|ಕನ್ನಡ|kn;🇰🇷|South Korea|한국어|ko;🇱🇺|Luxembourg|Lëtzebuergesch|lb;🇺🇬|Uganda|Luganda|lg;🇨🇩|DR Congo|Lingála|ln;🇱🇦|Laos|ລາວ|lo;🇱🇹|Lithuania|Lietuvių|lt;🇱🇻|Latvia|Latviešu|lv;🇲🇬|Madagascar|Malagasy|mg;🇲🇰|North Macedonia|Македонски|mk;🇮🇳|India|മലയാളം|ml;🇲🇳|Mongolia|Монгол|mn;🇮🇳|India|मराठी|mr;🇲🇾|Malaysia|Bahasa Melayu|ms;🇲🇲|Myanmar|မြန်မာ|my;🇳🇵|Nepal|नेपाली|ne;🇳🇱|Netherlands|Nederlands|nl;🇳🇴|Norway|Norsk|no;🇿🇦|South Africa|Sepedi|ns;🇫🇷|France|Occitan|oc;🇮🇳|India|ଓଡ଼ିଆ|or;🇮🇳|India|ਪੰਜਾਬੀ|pa;🇵🇱|Poland|Polski|pl;🇦🇫|Afghanistan|پښتو|ps;🇵🇹|Portugal|Português|pt;🇷🇴|Romania|Română|ro;🇷🇺|Russia|Русский|ru;🇵🇰|Pakistan|سنڌي|sd;🇱🇰|Sri Lanka|සිංහල|si;🇸🇰|Slovakia|Slovenčina|sk;🇸🇮|Slovenia|Slovenščina|sl;🇸🇴|Somalia|Soomaali|so;🇦🇱|Albania|Shqip|sq;🇷🇸|Serbia|Српски|sr;🇸🇿|Eswatini|SiSwati|ss;🇮🇩|Indonesia|Basa Sunda|su;🇸🇪|Sweden|Svenska|sv;🇰🇪|Kenya|Kiswahili|sw;🇮🇳|India|தமிழ்|ta;🇮🇳|India|తెలుగు|te;🇹🇭|Thailand|ไทย|th;🇵🇭|Philippines|Tagalog|tl;🇧🇼|Botswana|Setswana|tn;🇹🇷|Türkiye|Türkçe|tr;🇺🇦|Ukraine|Українська|uk;🇵🇰|Pakistan|اردو|ur;🇺🇿|Uzbekistan|Oʻzbekcha|uz;🇻🇳|Vietnam|Tiếng Việt|vi;🇸🇳|Senegal|Wolof|wo;🇿🇦|South Africa|isiXhosa|xh;🇮🇱|Israel|ייִדיש|yi;🇳🇬|Nigeria|Yorùbá|yo;🇨🇳|China|中文|zh';
   var LANGUAGES = RAW_LANGUAGES.split(';').map(function (row) { return row.split('|'); });
+  var LANGUAGE_KEY = 'veyrion.language';
+  var RETENTION = 90 * 24 * 60 * 60 * 1000;
+  function savePreference(code) {
+    try { localStorage.setItem(LANGUAGE_KEY, JSON.stringify({code: code, expiresAt: Date.now() + RETENTION})); } catch (_) {}
+  }
   var saved = '';
-  try { saved = localStorage.getItem('veyrion.language') || ''; } catch (_) {}
+  try {
+    var raw = localStorage.getItem(LANGUAGE_KEY);
+    if (raw && LANGUAGES.some(function (item) { return item[3] === raw; })) {
+      saved = raw;
+      savePreference(raw);
+    } else if (raw) {
+      var entry = JSON.parse(raw);
+      if (entry && Number.isFinite(entry.expiresAt) && entry.expiresAt > Date.now()) saved = entry.code;
+      else localStorage.removeItem(LANGUAGE_KEY);
+    }
+  } catch (_) {}
   var locale = (navigator.language || 'en-US').split('-');
   var browserCode = locale[0].toLowerCase();
   var region = (locale[1] || 'US').toUpperCase();
@@ -147,7 +162,7 @@
   function choose(item) {
     active = item;
     updateLabel();
-    try { localStorage.setItem('veyrion.language', item[3]); } catch (_) {}
+    savePreference(item[3]);
     translatePage(item[3]);
   }
 
