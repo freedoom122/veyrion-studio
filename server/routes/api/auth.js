@@ -14,7 +14,7 @@ const registerSchema = z.object({
   email: z.string().trim().email().max(254),
   password: z.string().min(14).max(200),
   name: z.string().trim().min(2).max(100),
-  company: z.string().trim().min(2).max(120),
+  company: z.string().trim().max(120).refine(value => value.length !== 1, "Enter at least 2 characters or leave this blank.").default(""),
   phone: z.string().trim().max(40).optional(),
 });
 

@@ -27,7 +27,7 @@ router.use('/admin', adminRoutes);
 const contactSchema = z.object({
   name: z.string().min(2).max(200),
   email: z.string().email(),
-  company: z.string().min(2).max(200),
+  company: z.string().trim().max(200).refine(value => value.length !== 1, "Enter at least 2 characters or leave this blank.").default(""),
   type: z.string().optional(),
   brief: z.string().min(40).max(5000),
 });
@@ -50,7 +50,7 @@ const bookingLimiter = rateLimit({
 const bookingSchema = z.object({
   name: z.string().trim().min(2).max(100),
   email: z.string().trim().email().max(254),
-  company: z.string().trim().min(2).max(120),
+  company: z.string().trim().max(120).refine(value => value.length !== 1, "Enter at least 2 characters or leave this blank.").default(""),
   type: z.string().trim().min(2).max(80),
   brief: z.string().trim().min(40).max(5000),
   preferredDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
