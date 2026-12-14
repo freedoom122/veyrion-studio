@@ -8,6 +8,7 @@
   let selectedStudioSelector = '';
   let studioFrame = null;
   let resetToken = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('token') || '';
+  if (resetToken) window.history.replaceState(null, '', window.location.pathname + window.location.search);
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 
@@ -87,10 +88,6 @@
   async function init() {
     const status = await api('/setup-status').catch(() => ({}));
     const setupAvailable = Boolean(status.available);
-    const email = status.email || '';
-    $('#login-email').value = email;
-    $('#setup-email').value = email;
-    $('#forgot-email').value = email;
     $('#signup-open').hidden = !status.required;
     const setupHint = document.querySelector('#setup-view .form-hint');
     if (setupHint && status.required && !status.configured) {
