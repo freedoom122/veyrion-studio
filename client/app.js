@@ -1030,7 +1030,7 @@
 
       if (!name.value.trim() || name.value.trim().length < 2) fail(name, "Enter your name.");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) fail(email, "Enter a valid email address.");
-      if (!company.value.trim() || company.value.trim().length < 2) fail(company, "Enter your company name.");
+      if (company.value.trim().length === 1) fail(company, "Enter at least 2 characters or leave this blank.");
       if (!type.value) fail(type, "Select a project type.");
       var isBooking = Boolean(dateInput && timeInput);
       if (isBooking && !dateInput.value) fail(dateInput, "Choose a preferred date.");
@@ -1074,11 +1074,19 @@
           }
           return data;
         });
-      }).then(function () {
+      }).then(function (data) {
+        var pending = data.notification === "pending";
+        var pendingNote = $("#form-notification-pending", success);
+        if (pendingNote) pendingNote.hidden = !pending;
         form.hidden = true;
         success.hidden = false;
         var heading = success.querySelector("h3");
-        if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus(); }
+        if (heading) {
+          if (pending && pendingNote) heading.setAttribute("aria-describedby", pendingNote.id);
+          else heading.removeAttribute("aria-describedby");
+          heading.setAttribute("tabindex", "-1");
+          heading.focus();
+        }
       }).catch(function (err) {
         if (errorBox) {
           errorBox.textContent = err.message || "Something went wrong. Please try again.";

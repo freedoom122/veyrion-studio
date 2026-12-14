@@ -25,9 +25,24 @@ const contactController = {
   async submit(req, res, next) {
     try {
       const { name, email, company, type, brief } = req.body;
-      const db = getDb();
+      const adminEmail = process.env.CONTACT_NOTIFY_EMAIL || process.env.ADMIN_EMAIL;
+      if (!adminEmail) {
+        return res.status(503).json({
+          success: false,
+          error: { code: 'EMAIL_UNAVAILABLE', message: 'Contact delivery is not configured.' },
+        });
+      }
+
+      // Supabase is authoritative; don't create the recoverable mirror until it accepts the enquiry.
+      try {
+        await persistContact(req, { name, email, company, type, brief });
+      } catch (storageError) {
+        console.error('[CONTACT] Persistent storage failed:', storageError.message);
+        return res.status(503).json({ success:false, error:{code:'STORAGE_UNAVAILABLE',message:'We could not save your enquiry right now. Please try again shortly.'} });
+      }
 
       try {
+        const db = getDb();
         db.prepare(`
           CREATE TABLE IF NOT EXISTS contact_submissions (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -52,22 +67,6 @@ const contactController = {
         );
       } catch (dbErr) {
         console.error('[CONTACT] DB insert error:', dbErr.message);
-      }
-
-      try {
-        await persistContact(req, { name, email, company, type, brief });
-      } catch (storageError) {
-        console.error('[CONTACT] Persistent storage failed:', storageError.message);
-        return res.status(503).json({ success:false, error:{code:'STORAGE_UNAVAILABLE',message:'We could not save your enquiry right now. Please try again shortly.'} });
-      }
-
-
-      const adminEmail = process.env.CONTACT_NOTIFY_EMAIL || process.env.ADMIN_EMAIL;
-      if (!adminEmail) {
-        return res.status(503).json({
-          success: false,
-          error: { code: 'EMAIL_UNAVAILABLE', message: 'Contact delivery is not configured.' },
-        });
       }
 
       const adminHtml = '<div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;max-width:600px;margin:0 auto;padding:32px;background:#0c0c0e;color:#fff;">'
