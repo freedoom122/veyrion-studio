@@ -1105,11 +1105,19 @@
           }
           return data;
         });
-      }).then(function () {
+      }).then(function (data) {
+        var pending = data.notification === "pending";
+        var pendingNote = $("#form-notification-pending", success);
+        if (pendingNote) pendingNote.hidden = !pending;
         form.hidden = true;
         success.hidden = false;
         var heading = success.querySelector("h3");
-        if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus(); }
+        if (heading) {
+          if (pending && pendingNote) heading.setAttribute("aria-describedby", pendingNote.id);
+          else heading.removeAttribute("aria-describedby");
+          heading.setAttribute("tabindex", "-1");
+          heading.focus();
+        }
       }).catch(function (err) {
         if (errorBox) {
           errorBox.textContent = err.message || "Something went wrong. Please try again.";
