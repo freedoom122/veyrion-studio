@@ -4,6 +4,7 @@ const productController = require('../../controllers/productController');
 const { requireAuth, requireRole } = require('../../middleware/auth');
 const validate = require('../../middleware/validate');
 const { z } = require('zod');
+const { getDb } = require('../../config/database');
 
 const productSchema = z.object({
   slug: z.string().min(1),
@@ -26,6 +27,16 @@ const productSchema = z.object({
 // Public
 router.get('/', productController.list);
 router.get('/categories', productController.categories);
+router.get('/:slug/enquiry', (req, res, next) => {
+  const { slug } = req.params;
+  res.set('Cache-Control', 'no-store');
+  const notFound = () => res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Product not found' } });
+  if (slug.length > 100 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return notFound();
+  try {
+    const product = getDb().prepare("SELECT slug, name FROM products WHERE slug = ? AND status = 'active'").get(slug);
+    return product ? res.json({ success: true, data: product }) : notFound();
+  } catch (error) { next(error); }
+});
 router.get('/:slug', productController.detail);
 
 // Admin

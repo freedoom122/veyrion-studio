@@ -1030,6 +1030,34 @@
     var errorBox = $("#form-error", form);
     form.dataset.startedAt = String(Date.now());
 
+    var productContext = $("#contact-product-context", form);
+    var requestedSlug = productContext && new URLSearchParams(location.search).get("product");
+    var productName = "";
+    var productPending = false;
+    if (requestedSlug && requestedSlug.length <= 100 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedSlug)) {
+      productContext.hidden = false;
+      productContext.textContent = "Checking the selected product…";
+      productPending = true;
+      fetch(API_BASE + "/api/v1/products/" + encodeURIComponent(requestedSlug) + "/enquiry", {
+        cache: "no-store", credentials: "omit", headers: {Accept: "application/json"},
+        signal: typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(6000) : undefined
+      }).then(function (response) {
+        if (!response.ok) throw new Error("Product unavailable");
+        return response.json();
+      }).then(function (result) {
+        var item = result && result.data;
+        if (!result || !result.success || !item || item.slug !== requestedSlug || typeof item.name !== "string" ||
+            !item.name.trim() || item.name.length > 140) throw new Error("Product unavailable");
+        productName = item.name.trim().replace(/\s+/g, " ");
+        productContext.textContent = "Product enquiry: " + productName;
+        productContext.setAttribute("data-no-translate", "");
+        form.elements.type.closest(".field").hidden = true;
+      }).catch(function () {
+        productContext.textContent = "This product couldn’t be loaded. You can still send a general enquiry.";
+      }).finally(function () { productPending = false; });
+    }
+
+
     if (timezoneInput) {
       try { timezoneInput.value = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; }
       catch (_) { timezoneInput.value = "UTC"; }
@@ -1062,11 +1090,20 @@
       if (!name.value.trim() || name.value.trim().length < 2) fail(name, "Enter your name.");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) fail(email, "Enter a valid email address.");
       if (!company.value.trim() || company.value.trim().length < 2) fail(company, "Enter your company name.");
-      if (!type.value) fail(type, "Select a project type.");
+      if (!productName && !type.value) fail(type, "Select a project type.");
       var isBooking = Boolean(dateInput && timeInput);
       if (isBooking && !dateInput.value) fail(dateInput, "Choose a preferred date.");
       if (isBooking && !timeInput.value) fail(timeInput, "Choose a preferred time.");
       if (!brief.value.trim() || brief.value.trim().length < 40) fail(brief, "Give us at least 40 characters so we can prepare.");
+
+      var productPrefix = productName ? "Product: " + productName + " (" + requestedSlug + ")\n\n" : "";
+      if (productPrefix && productPrefix.length + brief.value.trim().length > 5000) {
+        fail(brief, "Keep your brief to " + (5000 - productPrefix.length) + " characters or fewer.");
+      }
+      if (productPending) {
+        if (errorBox) { errorBox.textContent = "Wait a moment while we check the selected product."; errorBox.hidden = false; }
+        return;
+      }
 
       if (firstBad) { firstBad.focus(); return; }
 
@@ -1078,8 +1115,8 @@
         name: name.value.trim(),
         email: email.value.trim(),
         company: company.value.trim(),
-        type: type.value,
-        brief: brief.value.trim(),
+        type: productName ? "Product enquiry" : type.value,
+        brief: productPrefix + brief.value.trim(),
         website: form.elements.website ? form.elements.website.value : ""
       };
       if (isBooking) {
