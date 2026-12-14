@@ -7,6 +7,7 @@ on:
       - 'client/**'
       - 'server/**'
       - 'test/**'
+      - 'scripts/**'
       - '.github/workflows/site-regressions.yml'
   workflow_dispatch:
 
@@ -27,3 +28,5 @@ jobs:
           package-manager-cache: false
       - name: Check public pages and enquiry behavior offline
         run: node --test test/*.test.js
+      - name: Check that visitors can browse without accepting account terms
+        run: node scripts/test-site-policies.cjs
