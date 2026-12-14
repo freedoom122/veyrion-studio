@@ -1,0 +1,17 @@
+/* The Backend / Systems panel keeps the same contrast in every theme. */
+#backend-systems-panel {
+  background: #000 !important;
+  color: #f1f0ea !important;
+}
+#backend-systems-panel h2 {
+  color: #f1f0ea !important;
+}
+#backend-systems-panel h2 em {
+  color: #d3ff43 !important;
+}
+#backend-systems-panel p {
+  color: #b9b9b0 !important;
+}
+#backend-systems-panel .section__label::before {
+  background: #cf7558 !important;
+}
