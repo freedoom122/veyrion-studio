@@ -8,6 +8,7 @@
   let selectedStudioSelector = '';
   let studioFrame = null;
   let resetToken = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('token') || '';
+  if (resetToken) window.history.replaceState(null, '', window.location.pathname + window.location.search);
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 
@@ -87,10 +88,6 @@
   async function init() {
     const status = await api('/setup-status').catch(() => ({}));
     const setupAvailable = Boolean(status.available);
-    const email = status.email || '';
-    $('#login-email').value = email;
-    $('#setup-email').value = email;
-    $('#forgot-email').value = email;
     $('#signup-open').hidden = !status.required;
     const setupHint = document.querySelector('#setup-view .form-hint');
     if (setupHint && status.required && !status.configured) {
@@ -208,7 +205,14 @@
       if (page === 'overview') return await loadOverview(content);
       if (page === 'bookings') return await loadBookings(content);
       if (page === 'customers') return await loadCustomers(content);
+      if (page === 'products') {
+        setPageTitle('Products');
+        const { showProducts } = await import('/admin/js/products.js?v=1');
+        if (currentPage === 'products') return await showProducts(content, { api, escapeHtml, logout });
+        return;
+      }
       if (page === 'activity') return await loadActivity(content);
+      if (page === 'events') return await window.VeyrionAdminEvents.render(content, api, setPageTitle);
       if (page === 'security') return loadSecurity(content);
       if (page === 'site-studio') return await loadSiteStudio(content);
     } catch (error) {

@@ -15,7 +15,7 @@ const productController = {
   detail(req, res, next) {
     try {
       const product = Product.findBySlug(req.params.slug);
-      if (!product) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Product not found' } });
+      if (!product || product.status !== 'active') return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Product not found' } });
       Product.incrementView(req.params.slug);
 
       const related = db.prepare(`
@@ -23,7 +23,8 @@ const productController = {
         FROM products p WHERE p.category_id = ? AND p.id != ? AND p.status = 'active' LIMIT 3
       `).all(product.category_id, product.id);
 
-      res.json({ success: true, data: { ...product, related } });
+      const { download_file_path, ...visibleProduct } = product;
+      res.json({ success: true, data: { ...visibleProduct, related } });
     } catch (err) { next(err); }
   },
 

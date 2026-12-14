@@ -135,6 +135,7 @@ router.post('/logout', requireAdminSession, adminAuth.logout);
 router.post('/change-password', requireAdminSession, adminAuth.changePassword);
 
 router.use(requireAdminSession, requirePasswordChanged);
+router.use('/products', require('./products'));
 
 router.get('/site/config',(req,res,next)=>{try{const db=getDb();ensureSiteStudioSetting(db);const row=db.prepare("SELECT value FROM settings WHERE key = 'site_live_config' LIMIT 1").get();let config=defaultSiteLiveConfig();try{config=row&&row.value?JSON.parse(row.value):config;}catch(_){}res.json({success:true,data:{config}});}catch(error){next(error);}});
 router.put('/site/config', (req, res, next) => {

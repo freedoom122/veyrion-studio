@@ -8,6 +8,7 @@ const orderRoutes = require('./orders');
 const ticketRoutes = require('./tickets');
 const checkoutRoutes = require('./checkout');
 const adminRoutes = require('./admin');
+const eventRoutes = require('./events');
 const contactController = require('../../controllers/contactController');
 const bookingController = require('../../controllers/bookingController');
 const { rateLimit } = require('express-rate-limit');
@@ -21,6 +22,8 @@ router.use('/cart', cartRoutes);
 router.use('/orders', orderRoutes);
 router.use('/tickets', ticketRoutes);
 router.use('/checkout', checkoutRoutes);
+router.use('/events', eventRoutes.router);
+router.use('/admin/events', eventRoutes.adminRouter);
 router.use('/admin', adminRoutes);
 
 // Contact form endpoint
