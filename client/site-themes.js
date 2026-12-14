@@ -68,9 +68,73 @@
     else{control.classList.add("site-theme-fallback");document.body.appendChild(control)}
     updateControl(control,saved()||"dark");
   }
+  function createExplorer(){
+    if(document.querySelector(".site-explorer"))return;
+    var groups=[
+      ["Start here",[["Home","/"],["Services","/services"],["Case Studies","/case-studies"],["Process","/process"],["About","/about"],["Contact","/contact"],["Account","/account"]]],
+      ["What we do",[["Backend","/backend"],["Frontend","/frontend"],["SaaS","/saas"],["Games","/games"],["Security","/security"],["Phone Repair","/phone-repair"]]],
+      ["Resources",[["Blog","/blog"],["Docs","/docs"],["FAQ","/faq"],["Open Source","/opensource"],["Changelog","/changelog"],["Careers","/careers"]]],
+      ["Site policies",[["Terms","/terms"],["Privacy","/privacy"],["Cookies","/cookies"]]]
+    ];
+    function route(path){return path.replace(/\.html$/i,"").replace(/\/index$/i,"/").replace(/\/$/,"")||"/"}
+    var control=document.createElement("div");control.className="site-explorer";
+    var trigger=document.createElement("button");trigger.type="button";trigger.className="site-explorer__trigger";
+    trigger.setAttribute("aria-label","Explore Veyrion pages");trigger.setAttribute("aria-expanded","false");trigger.setAttribute("aria-controls","site-explorer-panel");
+    trigger.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg><span>Explore</span>';
+    var panel=document.createElement("nav");panel.id="site-explorer-panel";panel.className="site-explorer__panel";panel.hidden=true;panel.setAttribute("aria-label","Explore Veyrion pages");
+    var search=document.createElement("input");search.type="search";search.className="site-explorer__search";search.placeholder="Find a page…";search.autocomplete="off";search.setAttribute("aria-label","Find a site page");
+    var sections=document.createElement("div");sections.className="site-explorer__sections";
+    var empty=document.createElement("p");empty.className="site-explorer__empty";empty.textContent="No pages match.";empty.setAttribute("role","status");empty.hidden=true;
+    groups.forEach(function(entry){
+      var group=document.createElement("div");group.className="site-explorer__group";
+      var title=document.createElement("p");title.textContent=entry[0];group.appendChild(title);
+      var list=document.createElement("ul");
+      entry[1].forEach(function(page){
+        var li=document.createElement("li"),link=document.createElement("a");
+        link.href=page[1];link.textContent=page[0];
+        if(route(location.pathname)===page[1])link.setAttribute("aria-current","page");
+        li.appendChild(link);list.appendChild(li);
+      });group.appendChild(list);sections.appendChild(group);
+    });
+    panel.append(search,sections,empty);control.append(trigger,panel);
+    function filter(){
+      var query=search.value.trim().toLowerCase(),visible=0;
+      Array.prototype.forEach.call(sections.children,function(group){
+        var count=0;
+        Array.prototype.forEach.call(group.querySelectorAll("li"),function(item){
+          var link=item.firstElementChild;
+          item.hidden=!(link.textContent+" "+link.pathname).toLowerCase().includes(query);
+          if(!item.hidden)count++;
+        });
+        group.hidden=!count;visible+=count;
+      });
+      empty.hidden=visible!==0;
+    }
+    function close(refocus){
+      if(panel.hidden)return;
+      panel.hidden=true;trigger.setAttribute("aria-expanded","false");search.value="";filter();
+      if(refocus)trigger.focus();
+    }
+    trigger.addEventListener("click",function(){
+      if(!panel.hidden){close(false);return}
+      panel.hidden=false;trigger.setAttribute("aria-expanded","true");
+      // Do not open the phone keyboard until the visitor chooses Search.
+      if(window.matchMedia("(pointer:fine)").matches)search.focus();
+    });
+    search.addEventListener("input",filter);search.addEventListener("search",filter);
+    document.addEventListener("click",function(e){if(!control.contains(e.target))close(false)});
+    control.addEventListener("focusout",function(e){if(e.relatedTarget&&!control.contains(e.relatedTarget))close(false)});
+    control.addEventListener("keydown",function(e){
+      if(e.key==="Escape"&&!panel.hidden){e.preventDefault();e.stopPropagation();close(true)}
+    });
+    var header=document.querySelector(".header__inner"),brand=header&&header.querySelector(".header__brand");
+    if(brand){brand.insertAdjacentElement("afterend",control);header.classList.add("header__inner--explorer");}
+    else if(header)header.prepend(control);
+    else{control.classList.add("site-explorer--fallback");document.body.appendChild(control)}
+  }
   var initial=saved()||"dark";
   apply(initial,false);
-  function init(){createControl();apply(saved()||"dark",false)}
+  function init(){createControl();createExplorer();apply(saved()||"dark",false)}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
   window.addEventListener("storage",function(e){if(e.key===KEY)apply(saved()||"dark",false)});
   var media=window.matchMedia("(prefers-color-scheme: light)");
