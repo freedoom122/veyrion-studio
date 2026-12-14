@@ -36,30 +36,173 @@
     return fetch(SUPABASE_URL + path, { method:"POST", headers:headers, body:JSON.stringify(body || {}), cache:"no-store" })
       .then(function(response){ return response.json().catch(function(){return {};}).then(function(data){ if(!response.ok) throw new Error(data.msg || data.message || data.error_description || data.error || "Account request failed."); return data; }); });
   }
-  function setCustomerSession(data) {
+  // A non-sensitive browser marker pairs with the encrypted HttpOnly cookie.
+  var AUTH_REMEMBER_KEY = "veyrion.auth.remember.v1";
+  var AUTH_REMEMBER_ROUTE = "/_session/customer";
+  var currentAuthExpiry = 0;
+  var currentRememberId = "";
+  var restoreInFlight = null;
+  var authGeneration = 0;
+  function readRememberMarker() {
+    try {
+      var mark = JSON.parse(localStorage.getItem(AUTH_REMEMBER_KEY) || "null");
+      if (mark && /^[A-Za-z0-9_-]{22}$/.test(mark.id) &&
+          Number.isFinite(mark.expiresAt) && mark.expiresAt > Math.floor(Date.now()/1000)) return mark;
+      if (mark) localStorage.removeItem(AUTH_REMEMBER_KEY);
+    } catch (_) {}
+    return null;
+  }
+  function forgetRememberMarker(id) {
+    var mark = readRememberMarker();
+    if (!id || (mark && mark.id === id)) {
+      try { localStorage.removeItem(AUTH_REMEMBER_KEY); } catch (_) {}
+    }
+  }
+  function rememberHostSupported() {
+    return location.protocol === "https:" && navigator.locks && typeof navigator.locks.request === "function" &&
+      (location.hostname === "veyrionstudios.com" || location.hostname === "www.veyrionstudios.com" ||
+       location.hostname === "veyrion-studios.pages.dev" || location.hostname.endsWith(".veyrion-studios.pages.dev"));
+  }
+  function sessionRequest(action, data) {
+    if (!rememberHostSupported()) return Promise.reject(Object.assign(new Error("Remembered sign-in is unavailable."),{status:503}));
+    var call = function () {
+      return fetch(AUTH_REMEMBER_ROUTE, {
+        method:"POST", credentials:"same-origin", cache:"no-store",
+        keepalive:action === "logout",
+        headers:{"Content-Type":"application/json","X-Veyrion-Session":"1"},
+        body:JSON.stringify(Object.assign({action:action},data))
+      }).then(function (response) {
+        return response.json().catch(function(){return {};}).then(function (payload) {
+          if (!response.ok) throw Object.assign(new Error("Remembered sign-in is unavailable."),{status:response.status});
+          return payload;
+        });
+      });
+    };
+    return navigator.locks && navigator.locks.request ?
+      navigator.locks.request("veyrion-customer-session",call) : call();
+  }
+  function storeTabSession(stored) {
+    try { sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(stored)); } catch (_) {}
+  }
+  function setCustomerSession(data, remembered) {
     var session = data && data.session ? data.session : data;
     if (!session || !session.access_token) return false;
-    var stored = { access_token:session.access_token, refresh_token:session.refresh_token || "", expires_at:session.expires_at || (Math.floor(Date.now()/1000) + (session.expires_in || 3600)) };
+    var stored = {
+      access_token:session.access_token,
+      refresh_token:remembered ? "" : (session.refresh_token || ""),
+      expires_at:session.expires_at || (Math.floor(Date.now()/1000) + (session.expires_in || 3600)),
+      remember_id:remembered ? remembered.id : "",
+      last_activity:Date.now()
+    };
     currentAccessToken = stored.access_token;
-    stored.last_activity = Date.now(); lastAuthActivity = stored.last_activity;
-    try { sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(stored)); } catch (_) {}
+    currentAuthExpiry = stored.expires_at;
+    currentRememberId = stored.remember_id;
+    lastAuthActivity = stored.last_activity;
+    if (remembered && currentAuthExpiry > remembered.expiresAt) {
+      currentAuthExpiry = remembered.expiresAt;
+      stored.expires_at = currentAuthExpiry;
+    }
+    storeTabSession(stored);
     updateAuthNav(); return true;
   }
   function clearCustomerSession() {
+    authGeneration++;
     currentAccessToken = "";
+    currentAuthExpiry = 0;
+    currentRememberId = "";
     try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (_) {}
     updateAuthNav();
   }
+  function restoreRemembered(marker) {
+    if (restoreInFlight) return restoreInFlight;
+    var generation = authGeneration;
+    restoreInFlight = sessionRequest("restore",{id:marker.id}).then(function (data) {
+      var active = readRememberMarker();
+      if (generation !== authGeneration || !active || active.id !== marker.id) return;
+      if (!data || !data.access_token || data.expiresAt !== marker.expiresAt || !setCustomerSession(data,marker)) {
+        clearCustomerSession();
+      }
+    }).catch(function (error) {
+      if (generation !== authGeneration) return;
+      if (error.status === 401 || error.status === 409) forgetRememberMarker(marker.id);
+      if (currentAuthExpiry <= Math.floor(Date.now()/1000) || error.status === 401 || error.status === 409) clearCustomerSession();
+    }).finally(function () { restoreInFlight = null; });
+    return restoreInFlight;
+  }
   function restoreCustomerSession() {
+    if (/\/reset-password(?:\.html)?\/?$/.test(location.pathname)) { updateAuthNav(); return; }
+    var marker = readRememberMarker();
     var stored;
     try { stored = JSON.parse(sessionStorage.getItem(AUTH_SESSION_KEY) || "null"); } catch (_) { stored = null; }
-    if (!stored || !stored.access_token) { updateAuthNav(); return; }
-    if (stored.last_activity && Date.now() - stored.last_activity > AUTH_IDLE_LIMIT) { authRequest("/auth/v1/logout", {}, stored.access_token).catch(function () {}).finally(clearCustomerSession); return; }
+    if (stored && stored.remember_id && (!marker || stored.remember_id !== marker.id)) {
+      clearCustomerSession(); stored = null;
+    }
+    if (!stored || !stored.access_token) {
+      updateAuthNav();
+      if (marker) return restoreRemembered(marker);
+      return;
+    }
+    if (!stored.remember_id && stored.last_activity && Date.now() - stored.last_activity > AUTH_IDLE_LIMIT) {
+      authRequest("/auth/v1/logout", {}, stored.access_token).catch(function () {}).finally(clearCustomerSession);
+      return;
+    }
     lastAuthActivity = stored.last_activity || Date.now();
-    if (stored.expires_at > Math.floor(Date.now()/1000) + 60) { currentAccessToken = stored.access_token; updateAuthNav(); return; }
+    if (stored.expires_at > Math.floor(Date.now()/1000) + 60) {
+      currentAccessToken = stored.access_token; currentAuthExpiry = stored.expires_at;
+      currentRememberId = stored.remember_id || ""; updateAuthNav(); return;
+    }
+    if (stored.remember_id && marker) return restoreRemembered(marker);
     if (!stored.refresh_token) { clearCustomerSession(); return; }
+    var generation = authGeneration;
     authRequest("/auth/v1/token?grant_type=refresh_token", {refresh_token:stored.refresh_token})
-      .then(setCustomerSession).catch(clearCustomerSession);
+      .then(function(data){if(generation===authGeneration)setCustomerSession(data);})
+      .catch(function(){if(generation===authGeneration)clearCustomerSession();});
+  }
+  function establishCustomerLogin(data, remember) {
+    authGeneration++;
+    if (!setCustomerSession(data)) return Promise.reject(new Error("No session was returned. Please try again."));
+    var generation = authGeneration;
+    var session = data && data.session ? data.session : data;
+    var marker = readRememberMarker();
+    if (marker) forgetRememberMarker(marker.id);
+    // Drop a previous remembered identity before starting another browser session.
+    var release = marker ? sessionRequest("logout",{id:marker.id}).catch(function(){}) : Promise.resolve();
+    if (!remember || !session.refresh_token) return release.then(function(){return false;});
+    return release.then(function () {
+      if (generation !== authGeneration) return false;
+      return sessionRequest("remember",{accessToken:session.access_token,refreshToken:session.refresh_token})
+        .then(function (payload) {
+          if (!payload || !payload.remembered || !/^[A-Za-z0-9_-]{22}$/.test(payload.id) ||
+              !Number.isInteger(payload.expiresAt) || payload.expiresAt <= Math.floor(Date.now()/1000)) return false;
+          if (generation !== authGeneration) {
+            sessionRequest("logout",{id:payload.id}).catch(function(){});
+            return false;
+          }
+          try {
+            var mark = {id:payload.id,expiresAt:payload.expiresAt};
+            localStorage.setItem(AUTH_REMEMBER_KEY,JSON.stringify(mark));
+            return setCustomerSession(session,mark);
+          } catch (_) {
+            sessionRequest("logout",{id:payload.id}).catch(function(){});
+            return false;
+          }
+        }).catch(function(){return false;});
+    });
+  }
+  function signOutCustomer() {
+    var marker = readRememberMarker(), token = currentAccessToken;
+    var remembered = currentRememberId && marker && currentRememberId === marker.id;
+    if (remembered || (!token && marker)) {
+      forgetRememberMarker(marker.id);
+      clearCustomerSession();
+      return sessionRequest("logout",{id:marker.id}).then(function(result){
+        if (!result.revoked && token) return authRequest("/auth/v1/logout?scope=local",{},token).catch(function(){});
+      }).catch(function(){
+        if (token) return authRequest("/auth/v1/logout?scope=local",{},token).catch(function(){});
+      });
+    }
+    clearCustomerSession();
+    return token ? authRequest("/auth/v1/logout",{},token).catch(function(){}) : Promise.resolve();
   }
   function setupAuthThemeUI() {
     var modal = $("#auth-modal");
@@ -196,6 +339,17 @@
       modal.className = "auth-modal"; modal.id = "auth-modal"; modal.hidden = true;
       modal.innerHTML = '<div class="auth-modal__backdrop" data-auth-close></div><section class="auth-modal__card" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title"><button class="auth-modal__close" type="button" data-auth-close aria-label="Close">×</button><p class="section__label" id="auth-modal-mode">ACCOUNT ACCESS</p><h2 id="auth-modal-title">Welcome back.</h2><p class="auth-modal__sub" id="auth-modal-sub">Sign in to continue.</p><form id="auth-login-form" class="auth-form"><div class="field"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div class="field"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button class="btn btn--primary" type="submit">Sign in</button><p class="auth-error" id="auth-login-error" role="status" aria-live="polite"></p><button class="auth-switch auth-forgot" id="auth-forgot-password" type="button">Forgot your password?</button></form><form id="auth-signup-form" class="auth-form" hidden><div class="field"><label for="auth-name">Name</label><input id="auth-name" type="text" autocomplete="name" minlength="2" required></div><div class="field"><label for="auth-signup-email">Work email / Personal email</label><input id="auth-signup-email" type="email" autocomplete="email" required></div><div class="field"><label for="auth-company">Company (optional)</label><input id="auth-company" type="text" autocomplete="organization" minlength="2" required></div><div class="field"><label for="auth-signup-password">Password</label><input id="auth-signup-password" type="password" autocomplete="new-password" minlength="14" required><p class="field-help">At least 14 characters.</p></div><button class="btn btn--primary" type="submit">Create account</button><p class="auth-error" id="auth-signup-error" role="status"></p></form><button class="auth-switch" id="auth-switch" type="button">Need an account? Create one</button><p class="auth-modal__note">Your account keeps enquiries and call requests attached to you.</p></section>';
       document.body.appendChild(modal);
+    }
+    if (rememberHostSupported()) {
+      var loginForm = $("#auth-login-form");
+      var submit = loginForm && $('button[type="submit"]',loginForm);
+      if (submit && !$("#auth-remember",loginForm)) {
+        var option = document.createElement("label");
+        option.className = "auth-remember";
+        option.style.cssText = "display:flex;align-items:center;gap:.55rem;width:fit-content;cursor:pointer;";
+        option.innerHTML = '<input id="auth-remember" type="checkbox" style="width:auto;min-width:1rem;height:1rem;margin:0;accent-color:currentColor;"><span>Keep me signed in on this device</span>';
+        loginForm.insertBefore(option,submit);
+      }
     }
     if (window.VeyrionTheme) window.VeyrionTheme.apply(window.VeyrionTheme.get(), false);
     var headerRight = $(".header__right");
@@ -351,7 +505,21 @@
     ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (name) {
       document.addEventListener(name, markActivity, { passive:true });
     });
+    function checkRememberedSession() {
+      if (!currentRememberId) return;
+      var marker = readRememberMarker();
+      if (!marker || marker.id !== currentRememberId) { clearCustomerSession(); return; }
+      if (!document.hidden && Date.now() - lastAuthActivity < AUTH_IDLE_LIMIT &&
+          currentAuthExpiry <= Math.floor(Date.now()/1000) + 60) restoreRemembered(marker);
+    }
+    window.addEventListener("focus",function(){ markActivity(); checkRememberedSession(); });
+    window.addEventListener("storage",function(event){
+      if(event.key !== AUTH_REMEMBER_KEY || !currentRememberId) return;
+      var marker=readRememberMarker();
+      if(!marker || marker.id!==currentRememberId) clearCustomerSession();
+    });
     window.setInterval(function () {
+      if (currentRememberId) { checkRememberedSession(); return; }
       if (!currentAccessToken || Date.now() - lastAuthActivity < AUTH_IDLE_LIMIT) return;
       var token = currentAccessToken;
       authRequest("/auth/v1/logout", {}, token).catch(function () {}).finally(clearCustomerSession);
@@ -363,7 +531,7 @@
     ensureAuthUI(); window.veyrionOpenAuth = openAuth; restoreCustomerSession();
     $$("[data-auth-open]").forEach(function(el){el.addEventListener("click",function(){openAuth("login");});});
     $$("[data-auth-signup]").forEach(function(el){el.addEventListener("click",function(){openAuth("signup");});});
-    ["#auth-logout","[data-auth-logout]"].forEach(function(sel){$$(sel).forEach(function(el){el.addEventListener("click",function(){authRequest("/auth/v1/logout",{},currentAccessToken).catch(function(){}).finally(function(){clearCustomerSession();closeAuth();});});});});
+    ["#auth-logout","[data-auth-logout]"].forEach(function(sel){$$(sel).forEach(function(el){el.addEventListener("click",function(){signOutCustomer().finally(closeAuth);});});});
     $$("#auth-modal [data-auth-close]").forEach(function(el){el.addEventListener("click",closeAuth);});
     $("#auth-switch").addEventListener("click",function(){openAuth($("#auth-signup-form").hidden?"signup":"login");});
     var forgotButton = $("#auth-forgot-password");
@@ -382,8 +550,18 @@
 
     $("#auth-login-form").addEventListener("submit",function(event){
       event.preventDefault(); var button=$("button[type=submit]",event.currentTarget); var error=$("#auth-login-error"); error.textContent=""; if(button){button.disabled=true;button.textContent="Signing in…";}
+      var remember = Boolean($("#auth-remember")?.checked);
+      error.classList.remove("is-success");
       authRequest("/auth/v1/token?grant_type=password",{email:$("#auth-email").value.trim(),password:$("#auth-password").value})
-        .then(function(data){if(!setCustomerSession(data))throw new Error("No session was returned. Please try again.");closeAuth();})
+        .then(function(data){
+        return establishCustomerLogin(data,remember).then(function(remembered){
+          $("#auth-password").value = "";
+          if (remember && !remembered && currentAccessToken) {
+            error.textContent = "Signed in for this tab. Keeping you signed in on this device is temporarily unavailable.";
+            error.classList.add("is-success");
+          } else closeAuth();
+        });
+        })
         .catch(function(err){error.textContent=err.message||"We could not sign you in.";})
         .finally(function(){if(button){button.disabled=false;button.textContent="Sign in";}});
     });
@@ -391,7 +569,7 @@
       event.preventDefault(); var button=$("button[type=submit]",event.currentTarget); var error=$("#auth-signup-error"); error.textContent=""; if(button){button.disabled=true;button.textContent="Creating account…";}
       var redirect="/auth/v1/signup?redirect_to="+encodeURIComponent(location.origin+"/");
       authRequest(redirect,{email:$("#auth-signup-email").value.trim(),password:$("#auth-signup-password").value,data:{full_name:$("#auth-name").value.trim(),company:$("#auth-company").value.trim()}})
-        .then(function(data){if(!setCustomerSession(data))throw new Error("Your account was created. Please sign in to continue.");closeAuth();})
+        .then(function(data){if(!data || !(data.session || data).access_token)throw new Error("Your account was created. Please sign in to continue.");return establishCustomerLogin(data,false).then(closeAuth);})
         .catch(function(err){error.textContent=err.message||"We could not create your account.";})
         .finally(function(){if(button){button.disabled=false;button.textContent="Create account";}});
     });
@@ -1075,7 +1253,7 @@
       }).then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (data) {
           if (!res.ok || !data.success) {
-            if (res.status === 401) { clearCustomerSession(); openAuth("login"); }
+            if (res.status === 401) { signOutCustomer(); openAuth("login"); }
             throw new Error((data.error && data.error.message) || data.message || "We could not send your request. Please try again.");
           }
           return data;

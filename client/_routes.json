@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "include": [
+    "/_session/customer"
+  ],
+  "exclude": []
+}
