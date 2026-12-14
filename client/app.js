@@ -228,6 +228,7 @@
       ["Contact", "contact.html"]
     ];
     var currentPage = location.pathname.split('/').pop() || 'index.html';
+    if (!/\.html$/i.test(currentPage)) currentPage += '.html';
     var headerNav = $(".header__nav");
     if (headerNav) {
       headerNav.textContent = "";
@@ -597,6 +598,10 @@
         var target = $(id);
         if (!target) return;
         e.preventDefault();
+        if (a.matches(".skip-link,[data-anchor-focus]")) {
+          if (!target.hasAttribute("tabindex") && target.tabIndex < 0) target.setAttribute("tabindex","-1");
+          target.focus({preventScroll:true});
+        }
         var rect = target.getBoundingClientRect();
         var top = rect.top + window.pageYOffset - (document.querySelector(".atlas-index") ? 124 : 72);
         window.scrollTo({ top: top, behavior: reduceMotion ? "auto" : "smooth" });
