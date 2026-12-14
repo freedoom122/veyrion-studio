@@ -34,7 +34,8 @@
     }
     append('p',priceFor(product),card,'catalogue-price');
     const link = append('a','Enquire about this product',card);
-    link.href = '/contact';
+    link.href = typeof product.slug === 'string' && product.slug.length <= 100 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(product.slug)
+      ? '/contact?product=' + encodeURIComponent(product.slug) : '/contact';
     link.setAttribute('aria-label','Enquire about ' + product.name);
   }
 
