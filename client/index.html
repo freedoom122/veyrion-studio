@@ -27,6 +27,8 @@
 
 <link rel="stylesheet" href="/site-policies.css?v=1">
 <script src="/site-policies.js?v=1" defer></script>
+<link rel="stylesheet" href="/site-events.css?v=1">
+<script src="/site-events.js?v=1" defer></script>
 </head>
 <body>
 
@@ -84,6 +86,7 @@
             <a href="contact.html" class="btn btn--primary">Tell me what you need <span aria-hidden="true">↗</span></a>
             <a href="case-studies.html" class="btn btn--quiet">View projects <span aria-hidden="true">→</span></a>
           </div>
+          <aside id="site-event-announcement" class="site-event-announcement" aria-label="Event announcement" hidden></aside>
           <div class="hero__meta"><span>01 / Listen</span><span>02 / Make</span><span>03 / Ship</span><span>04 / Stay involved</span></div>
         </div>
         <div class="hero__right">
@@ -428,6 +431,11 @@
       </div>
     </section>
 
+    <section id="site-events" class="site-events" aria-labelledby="site-events-title" hidden>
+      <p class="site-events__label">VEYRION / CALENDAR</p>
+      <h2 id="site-events-title">Upcoming events</h2>
+      <div class="site-events__grid"></div>
+    </section>
   </main>
 
   <!-- ====== FOOTER ====== -->
@@ -448,6 +456,7 @@
         <a href="contact.html">Contact Marcu</a>
         <a href="/terms">Terms of Service</a>
           <a href="/privacy">Privacy Policy</a>
+          <a href="/store">Products</a>
           <a href="cookies.html">Cookie Policy</a>
       </nav>
       
