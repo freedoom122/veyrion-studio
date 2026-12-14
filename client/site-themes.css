@@ -250,3 +250,45 @@ html[data-veyrion-theme] .lab-path--active {stroke:var(--accent)!important}
   .header__inner--explorer .site-explorer__trigger span {display:none}
   .header__inner--explorer .site-explorer__panel {position:fixed;top:calc(var(--nav-h,64px) + 8px);left:12px}
 }
+
+/* Keep small editorial labels legible without changing the layout. */
+html[data-veyrion-theme] .status-card__label {
+  color:var(--accent)!important;
+  font-size:10px!important;
+}
+html[data-veyrion-theme] .bento-card__tags span {
+  color:var(--text-2)!important;
+  font-size:10px!important;
+}
+html[data-veyrion-theme] :is(.about-stat-block__label,.team-member__role,.process-step__duration,.process-step__output-label,.changelog-entry__year) {
+  color:var(--text-2)!important;
+}
+html[data-veyrion-theme] .status-card__value,
+html[data-veyrion-theme] .arch-model__plate b {color:var(--text)!important}
+html[data-veyrion-theme] .arch-model__heading span,
+html[data-veyrion-theme] .arch-model__heading span:last-child,
+html[data-veyrion-theme] .arch-model__plate span,
+html[data-veyrion-theme] .estimator__row-label {color:var(--text-2)!important}
+html[data-veyrion-theme] :is(.estimator__output,.arch-model__plate) {background:var(--surface)!important}
+html[data-veyrion-theme] .arch-model__plate:is(:hover,:focus-visible,.is-active) {
+  background:var(--elevated)!important;
+  border-color:var(--accent)!important;
+}
+html[data-veyrion-theme] .timeline-step__num {color:var(--accent)!important}
+html[data-veyrion-theme] .timeline-step__title {color:var(--text)!important}
+html[data-veyrion-theme] .timeline-step__body {color:var(--text-2)!important}
+html[data-veyrion-theme] .field #cf-type {
+  background:var(--elevated)!important;
+  color:var(--text)!important;
+  -webkit-text-fill-color:var(--text)!important;
+}
+.sr-only {
+  position:absolute!important;
+  width:1px;
+  height:1px;
+  padding:0;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+  border:0;
+}

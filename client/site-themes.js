@@ -16,7 +16,26 @@
     system:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18V3Z"/><circle cx="12" cy="12" r="9"/></svg>'
   };
   function valid(theme){return themes.some(function(t){return t[0]===theme})}
-  function saved(){try{return localStorage.getItem(KEY)||localStorage.getItem(LEGACY_KEY)||""}catch(_){return ""}}
+  var RETENTION=90*24*60*60*1000;
+  function saved(){
+    try{
+      var raw=localStorage.getItem(KEY);
+      var legacy=localStorage.getItem(LEGACY_KEY);
+      if(legacy!==null)localStorage.removeItem(LEGACY_KEY);
+      if(valid(raw)||(!raw&&valid(legacy))){
+        var theme=raw||legacy;
+        localStorage.setItem(KEY,JSON.stringify({theme:theme,expiresAt:Date.now()+RETENTION}));
+        return theme;
+      }
+      if(raw){
+        var entry=null;
+        try{entry=JSON.parse(raw)}catch(_){}
+        if(entry&&valid(entry.theme)&&Number.isFinite(entry.expiresAt)&&entry.expiresAt>Date.now())return entry.theme;
+        localStorage.removeItem(KEY);
+      }
+    }catch(_){}
+    return "";
+  }
   function updateControl(control,theme){
     var trigger=control&&control.querySelector(".site-theme-trigger"),menu=control&&control.querySelector(".site-theme-menu");
     if(trigger){trigger.innerHTML=icons[theme];var label=theme==="oled"?"OLED":theme.charAt(0).toUpperCase()+theme.slice(1);trigger.title="Appearance: "+label;trigger.setAttribute("aria-label",trigger.title+". Choose site appearance.");}
@@ -30,7 +49,7 @@
     root.style.colorScheme=(theme==="light"||(theme==="system"&&window.matchMedia("(prefers-color-scheme: light)").matches))?"light":"dark";
     var card=document.querySelector("#auth-modal .auth-modal__card");
     if(card)card.dataset.theme=theme;
-    if(persist!==false){try{localStorage.setItem(KEY,theme);localStorage.setItem(LEGACY_KEY,theme)}catch(_){}}
+    if(persist!==false){try{localStorage.setItem(KEY,JSON.stringify({theme:theme,expiresAt:Date.now()+RETENTION}))}catch(_){}}
     Array.prototype.forEach.call(document.querySelectorAll(".site-theme-control"),function(control){updateControl(control,theme)});
     return theme;
   }
@@ -118,7 +137,7 @@
   apply(initial,false);
   function init(){createControl();createExplorer();apply(saved()||"dark",false)}
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
-  window.addEventListener("storage",function(e){if(e.key===KEY||e.key===LEGACY_KEY)apply(e.newValue||"dark",false)});
+  window.addEventListener("storage",function(e){if(e.key===KEY||e.key===null)apply(saved()||"dark",false)});
   var media=window.matchMedia("(prefers-color-scheme: light)");
   if(media.addEventListener)media.addEventListener("change",function(){if(saved()==="system")apply("system",false)});
   window.VeyrionTheme={apply:apply,get:function(){return saved()||"dark"},themes:themes.map(function(t){return t[0]})};
