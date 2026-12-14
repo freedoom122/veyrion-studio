@@ -13,3 +13,13 @@ test('Pages baseline limits framing, plugin objects and unused sensitive browser
   assert.match(config, /^\s*Permissions-Policy: camera=\(\), microphone=\(\), geolocation=\(\)$/m);
   assert.doesNotMatch(config, /(?:script-src|style-src|connect-src|default-src|cache-control|set-cookie)/i);
 });
+
+test('the hosted animation scripts include integrity and anonymous CORS', () => {
+  const page = fs.readFileSync(path.resolve(__dirname, '../client/index.html'), 'utf8');
+  const scripts = [...page.matchAll(/<script\b[^>]*\bsrc="https:\/\/cdn\.jsdelivr\.net\/npm\/gsap@[^"]+"[^>]*>/g)];
+  assert.equal(scripts.length, 2);
+  for (const [tag] of scripts) {
+    assert.match(tag, /\bintegrity="sha384-[a-zA-Z0-9+/]{64}"/);
+    assert.match(tag, /\bcrossorigin="anonymous"/);
+  }
+});
