@@ -17,6 +17,7 @@
   ];
 
   var path = location.pathname.split('/').filter(Boolean).pop() || 'index.html';
+  if (!/\.html$/i.test(path)) path += '.html';
   if (path === 'reset-password.html') return;
   var activePath = path === 'blog-post.html' ? 'blog.html' : path;
   if (!pages.some(function (item) { return item[1] === activePath; })) {
