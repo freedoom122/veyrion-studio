@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/admin/css/admin.css">
+  <link rel="stylesheet" href="/admin/css/events.css">
 </head>
 <body>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
@@ -93,6 +94,8 @@
         <button class="nav-link active" data-page="overview"><span>◫</span> Overview</button>
         <button class="nav-link" data-page="bookings"><span>◷</span> Call requests <i id="pending-count" class="nav-count">0</i></button>
         <button class="nav-link" data-page="customers"><span>◎</span> Customers</button>
+        <button class="nav-link" data-page="products"><span aria-hidden="true">▦</span> Products</button>
+        <button class="nav-link" data-page="events"><span aria-hidden="true">◇</span> Events</button>
         <button class="nav-link" data-page="activity"><span>≡</span> Activity log</button>
         <button class="nav-link" data-page="security"><span>⌑</span> Security</button>
         <button class="nav-link nav-link--studio" data-page="site-studio"><span>◈</span> Site Studio <i class="nav-live">LIVE</i></button>
@@ -112,6 +115,7 @@
     </section>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/admin/js/events.js" defer></script>
   <script src="/admin/js/admin.js" defer></script>
 </body>
 </html>
