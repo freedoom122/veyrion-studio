@@ -149,15 +149,17 @@
       });
     }
     var saved = "";
-    try { saved = localStorage.getItem("veyrion.auth.theme") || ""; } catch (_) {}
-    if (!saved) {
-      var match = document.cookie.match(/(?:^|; )veyrion_auth_theme=([^;]+)/);
-      if (match) { try { saved = decodeURIComponent(match[1]); } catch (_) {} }
+    var match = document.cookie.match(/(?:^|; )veyrion_auth_theme_v2=([^;]+)/);
+    if (match) { try { saved = decodeURIComponent(match[1]); } catch (_) {} }
+    var legacy = document.cookie.match(/(?:^|; )veyrion_auth_theme=([^;]+)/);
+    if (legacy) {
+      if (!saved) { try { saved = decodeURIComponent(legacy[1]); } catch (_) {} }
+      document.cookie = "veyrion_auth_theme=; Max-Age=0; Path=/; SameSite=Lax; Secure";
     }
-    applyAuthTheme(saved || "dark");
+    applyAuthTheme(saved || document.documentElement.getAttribute("data-veyrion-theme") || "dark", !!legacy && !match);
   }
 
-  function applyAuthTheme(theme) {
+  function applyAuthTheme(theme, persist) {
     var allowed = ["dark","light","oled","midnight","forest","ocean","sand","rose","slate","system"];
     if (allowed.indexOf(theme) === -1) theme = "dark";
     var card = $("#auth-modal .auth-modal__card");
@@ -185,15 +187,14 @@
     if (menu) Array.prototype.forEach.call(menu.querySelectorAll("[data-theme]"), function(option) {
       option.setAttribute("aria-pressed", String(option.dataset.theme === theme));
     });
-    try { localStorage.setItem("veyrion.auth.theme", theme); } catch (_) {}
-    try { document.cookie = "veyrion_auth_theme=" + encodeURIComponent(theme) + "; Max-Age=31536000; Path=/; SameSite=Lax; Secure"; } catch (_) {}
+    if (persist !== false) document.cookie = "veyrion_auth_theme_v2=" + encodeURIComponent(theme) + "; Max-Age=7776000; Path=/; SameSite=Lax; Secure";
   }
 
   function ensureAuthUI() {
     if (!$("#auth-modal")) {
       var modal = document.createElement("div");
       modal.className = "auth-modal"; modal.id = "auth-modal"; modal.hidden = true;
-      modal.innerHTML = '<div class="auth-modal__backdrop" data-auth-close></div><section class="auth-modal__card" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title"><button class="auth-modal__close" type="button" data-auth-close aria-label="Close">×</button><p class="section__label" id="auth-modal-mode">ACCOUNT ACCESS</p><h2 id="auth-modal-title">Welcome back.</h2><p class="auth-modal__sub" id="auth-modal-sub">Sign in to continue.</p><form id="auth-login-form" class="auth-form"><div class="field"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div class="field"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button class="btn btn--primary" type="submit">Sign in</button><p class="auth-error" id="auth-login-error" role="alert"></p></form><form id="auth-signup-form" class="auth-form" hidden><div class="field"><label for="auth-name">Name</label><input id="auth-name" type="text" autocomplete="name" minlength="2" required></div><div class="field"><label for="auth-signup-email">Email</label><input id="auth-signup-email" type="email" autocomplete="email" required></div><div class="field"><label for="auth-company">Company</label><input id="auth-company" type="text" autocomplete="organization" placeholder="Optional"></div><div class="field"><label for="auth-signup-password">Password</label><input id="auth-signup-password" type="password" autocomplete="new-password" minlength="14" required><p class="field-help">At least 14 characters.</p></div><button class="btn btn--primary" type="submit">Create account</button><p class="auth-error" id="auth-signup-error" role="status"></p></form><button class="auth-switch" id="auth-switch" type="button">Need an account? Create one</button><p class="auth-modal__note">Your account keeps enquiries and call requests attached to you.</p></section>';
+      modal.innerHTML = '<div class="auth-modal__backdrop" data-auth-close></div><section class="auth-modal__card" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title"><button class="auth-modal__close" type="button" data-auth-close aria-label="Close">×</button><p class="section__label" id="auth-modal-mode">ACCOUNT ACCESS</p><h2 id="auth-modal-title">Welcome back.</h2><p class="auth-modal__sub" id="auth-modal-sub">Sign in to continue.</p><form id="auth-login-form" class="auth-form"><div class="field"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div class="field"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button class="btn btn--primary" type="submit">Sign in</button><p class="auth-error" id="auth-login-error" role="status" aria-live="polite"></p><button class="auth-switch auth-forgot" id="auth-forgot-password" type="button">Forgot your password?</button></form><form id="auth-signup-form" class="auth-form" hidden><div class="field"><label for="auth-name">Name</label><input id="auth-name" type="text" autocomplete="name" minlength="2" required></div><div class="field"><label for="auth-signup-email">Work email / Personal email</label><input id="auth-signup-email" type="email" autocomplete="email" required></div><div class="field"><label for="auth-company">Company (optional)</label><input id="auth-company" type="text" autocomplete="organization" placeholder="Optional"></div><div class="field"><label for="auth-signup-password">Password</label><input id="auth-signup-password" type="password" autocomplete="new-password" minlength="14" required><p class="field-help">At least 14 characters.</p></div><button class="btn btn--primary" type="submit">Create account</button><p class="auth-error" id="auth-signup-error" role="status"></p></form><button class="auth-switch" id="auth-switch" type="button">Need an account? Create one</button><p class="auth-modal__note">Your account keeps enquiries and call requests attached to you.</p></section>';
       document.body.appendChild(modal);
     }
     if (window.VeyrionTheme) window.VeyrionTheme.apply(window.VeyrionTheme.get(), false);
@@ -369,12 +370,13 @@
     if (forgotButton) forgotButton.addEventListener("click",function(){
       var email = $("#auth-email").value.trim();
       var error = $("#auth-login-error");
-      if (!email) { error.textContent = "Enter your email address first."; $("#auth-email").focus(); return; }
+      error.classList.remove("is-success");
+      if (!email || !$("#auth-email").validity.valid) { error.textContent = "Enter a valid email address first."; $("#auth-email").focus(); return; }
       error.textContent = ""; forgotButton.disabled = true; forgotButton.textContent = "Sending reset link…";
       var redirect = location.origin + "/reset-password.html";
       authRequest("/auth/v1/recover?redirect_to=" + encodeURIComponent(redirect), {email:email})
         .then(function(){ error.textContent = "If an account exists for this email, a password reset link has been sent. Check your inbox."; error.classList.add("is-success"); })
-        .catch(function(err){ error.textContent = err.message || "We could not send a reset link. Please try again later."; })
+        .catch(function(){ error.textContent = "We could not send a reset link. Please try again later."; })
         .finally(function(){ forgotButton.disabled = false; forgotButton.textContent = "Forgot your password?"; });
     });
 
@@ -499,88 +501,92 @@
     var menu = $("#mobile-menu");
     if (!toggle || !menu) return;
 
-    /* Keep the mobile navigation identical across every page. */
-    menu.innerHTML = [
-      '<button type="button" class="mobile-nav__close" aria-label="Close menu">&times;</button>',
-      '<div class="mobile-nav__eyebrow">VEYRION / MENU</div>',
-      '<nav aria-label="Mobile navigation">',
-      '<a href="index.html">Home</a>',
-      '<a href="services.html">Services</a>',
-      '<a href="case-studies.html">Work</a>',
-      '<a href="about.html">About</a>',
-      '<a href="blog.html">Blog</a>',
-      '<a href="contact.html">Contact</a>',
-      '</nav>'
-    ].join("");
+    var header = toggle.closest(".header");
+    var mobileWidth = window.matchMedia("(max-width: 1180px)");
+    var lessMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var links = [
+      ["index.html", "Home"], ["services.html", "Services"], ["case-studies.html", "Work"],
+      ["about.html", "About"], ["blog.html", "Blog"], ["contact.html", "Contact"]
+    ];
+    var path = location.pathname.replace(/\/$/, "").split("/").pop().replace(/\.html$/, "") || "index";
+    menu.innerHTML =
+      '<div class="mobile-nav__eyebrow">VEYRION / MENU</div>' +
+      '<button type="button" class="mobile-nav__close" aria-label="Close menu">&times;</button>' +
+      '<nav aria-label="Mobile navigation">' + links.map(function (entry) {
+        return '<a href="' + entry[0] + '"' + (path + ".html" === entry[0] ? ' aria-current="page"' : '') + '>' + entry[1] + '</a>';
+      }).join("") + '</nav>';
 
-    var closeBtn = $(".mobile-nav__close", menu);
-    var previousFocus = null;
+    var closeButton = $(".mobile-nav__close", menu);
+    var firstLink = $("nav a", menu);
+    var hideTimer;
+    var menuOpen = false;
+    menu.inert = true;
 
-    function openMenu() {
-      if (!menu.hidden) return;
-      previousFocus = document.activeElement;
-      menu.hidden = false;
-      document.body.classList.add("mobile-nav-open");
-      toggle.setAttribute("aria-expanded", "true");
-      toggle.setAttribute("aria-label", "Close menu");
-      if (closeBtn) closeBtn.focus();
+    function positionMenu() {
+      if (!header) return;
+      var bottom = Math.max(0, header.getBoundingClientRect().bottom);
+      menu.style.setProperty("--mobile-menu-header-bottom", bottom + "px");
     }
 
-    function closeMenu(restoreFocus) {
-      if (menu.hidden) return;
-      menu.hidden = true;
-      document.body.classList.remove("mobile-nav-open");
+    function hideMenu() {
+      window.clearTimeout(hideTimer);
+      if (!menuOpen) menu.hidden = true;
+    }
+
+    function openMenu() {
+      if (menuOpen || !mobileWidth.matches) return;
+      window.clearTimeout(hideTimer);
+      menuOpen = true;
+      positionMenu();
+      menu.hidden = false;
+      menu.inert = false;
+      /* Establish the transition start even after removing hidden. */
+      void menu.offsetWidth;
+      menu.classList.add("is-open");
+      toggle.setAttribute("aria-expanded", "true");
+      toggle.setAttribute("aria-label", "Close menu");
+      if (firstLink) firstLink.focus({ preventScroll: true });
+    }
+
+    function closeMenu(restoreFocus, immediately) {
+      if (!menuOpen && !immediately) return;
+      menuOpen = false;
+      menu.classList.remove("is-open");
+      menu.inert = true;
       toggle.setAttribute("aria-expanded", "false");
       toggle.setAttribute("aria-label", "Open menu");
-      if (restoreFocus !== false && previousFocus && typeof previousFocus.focus === "function") {
-        previousFocus.focus();
-      } else {
-        toggle.focus();
-      }
+      if (restoreFocus) toggle.focus({ preventScroll: true });
+      window.clearTimeout(hideTimer);
+      if (immediately || lessMotion.matches) hideMenu();
+      else hideTimer = window.setTimeout(hideMenu, 200);
     }
 
     toggle.addEventListener("click", function () {
-      if (menu.hidden) openMenu();
-      else closeMenu();
+      if (menuOpen) closeMenu(false);
+      else openMenu();
     });
-
-    if (closeBtn) closeBtn.addEventListener("click", function () {
-      closeMenu();
+    closeButton.addEventListener("click", function () { closeMenu(true); });
+    $$("a", menu).forEach(function (link) {
+      link.addEventListener("click", function () { closeMenu(true, true); });
     });
-
-    $$("a", menu).forEach(function (a) {
-      a.addEventListener("click", function () {
-        closeMenu(false);
-      });
+    document.addEventListener("pointerdown", function (event) {
+      if (menuOpen && !menu.contains(event.target) && !toggle.contains(event.target)) closeMenu(false);
     });
-
-    document.addEventListener("keydown", function (e) {
-      if (menu.hidden) return;
-
-      if (e.key === "Escape") {
-        e.preventDefault();
-        closeMenu();
-        return;
-      }
-
-      if (e.key === "Tab") {
-        var focusables = $$("a, button", menu);
-        if (!focusables.length) return;
-        var first = focusables[0];
-        var last = focusables[focusables.length - 1];
-
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
+    document.addEventListener("focusin", function (event) {
+      if (menuOpen && !menu.contains(event.target) && !toggle.contains(event.target)) closeMenu(false);
+    });
+    document.addEventListener("keydown", function (event) {
+      if (menuOpen && event.key === "Escape") {
+        event.preventDefault();
+        closeMenu(true);
       }
     });
-
     window.addEventListener("resize", function () {
-      if (window.innerWidth > 1100 && !menu.hidden) closeMenu(false);
+      if (!mobileWidth.matches && !menu.hidden) closeMenu(false, true);
+      else if (menuOpen) positionMenu();
+    }, { passive: true });
+    window.addEventListener("scroll", function () {
+      if (menuOpen) positionMenu();
     }, { passive: true });
   }
 
@@ -1061,7 +1067,7 @@
 
       if (!name.value.trim() || name.value.trim().length < 2) fail(name, "Enter your name.");
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) fail(email, "Enter a valid email address.");
-      if (!company.value.trim() || company.value.trim().length < 2) fail(company, "Enter your company name.");
+      if (company.value.trim().length === 1) fail(company, "Enter at least 2 characters or leave this blank.");
       if (!type.value) fail(type, "Select a project type.");
       var isBooking = Boolean(dateInput && timeInput);
       if (isBooking && !dateInput.value) fail(dateInput, "Choose a preferred date.");
