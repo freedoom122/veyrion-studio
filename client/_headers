@@ -1,0 +1,5 @@
+# Apply to Cloudflare Pages static responses. API headers are set by Render.
+/*
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
