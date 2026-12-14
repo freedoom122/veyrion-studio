@@ -38,8 +38,8 @@
     if(document.querySelector(".site-theme-control"))return;
     var header=document.querySelector(".header__inner");
     var control=document.createElement("div");control.className="site-theme-control";
-    var trigger=document.createElement("button");trigger.type="button";trigger.className="site-theme-trigger";trigger.setAttribute("aria-haspopup","true");trigger.setAttribute("aria-expanded","false");trigger.setAttribute("aria-label","Choose site appearance");trigger.title="Choose site appearance";
-    var menu=document.createElement("div");menu.className="site-theme-menu";menu.hidden=true;menu.setAttribute("role","group");menu.setAttribute("aria-label","Site appearance");
+    var trigger=document.createElement("button");trigger.type="button";trigger.className="site-theme-trigger";trigger.setAttribute("aria-controls","site-theme-panel");trigger.setAttribute("aria-expanded","false");trigger.setAttribute("aria-label","Choose site appearance");trigger.title="Choose site appearance";
+    var menu=document.createElement("div");menu.className="site-theme-menu";menu.id="site-theme-panel";menu.hidden=true;menu.setAttribute("role","group");menu.setAttribute("aria-label","Site appearance");
     themes.forEach(function(item){var option=document.createElement("button");option.type="button";option.className="site-theme-option";option.dataset.theme=item[0];option.setAttribute("aria-pressed","false");option.innerHTML='<span class="site-theme-swatch site-theme-swatch--'+item[0]+'" aria-hidden="true"></span><span>'+item[1]+'</span><span class="site-theme-option__check" aria-hidden="true">✓</span>';menu.appendChild(option)});
     control.appendChild(trigger);control.appendChild(menu);
     trigger.addEventListener("click",function(e){e.stopPropagation();menu.hidden=!menu.hidden;trigger.setAttribute("aria-expanded",String(!menu.hidden))});

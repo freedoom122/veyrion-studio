@@ -95,6 +95,8 @@ html[data-veyrion-theme] .site-theme-control {position:relative;display:flex;ali
 .site-theme-trigger svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .site-theme-menu {position:absolute;top:calc(100% + 12px);left:0;width:min(320px,calc(100vw - 32px));padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--surface);color:var(--text);border:1px solid var(--border-2);box-shadow:0 18px 48px rgba(0,0,0,.28);z-index:200}
 .site-theme-menu[hidden] {display:none!important}
+/* Keep an open header panel above the desktop Atlas page strip. */
+.header:has(.site-theme-trigger[aria-expanded="true"],.site-explorer__trigger[aria-expanded="true"]){z-index:990}
 .site-theme-option {display:flex;align-items:center;gap:9px;min-width:0;padding:10px 9px;background:transparent;color:var(--text);border:1px solid transparent;text-align:left;font:500 11px var(--font-mono);cursor:pointer}
 .site-theme-option:hover,.site-theme-option[aria-pressed="true"] {background:var(--bg-2);border-color:var(--border-2)}
 .site-theme-swatch {width:14px;height:14px;flex:0 0 14px;border:1px solid rgba(127,127,127,.4);border-radius:50%}
@@ -103,7 +105,7 @@ html[data-veyrion-theme] .site-theme-control {position:relative;display:flex;ali
 .site-theme-swatch--dark{background:#171c17}.site-theme-swatch--light{background:#f2f0e9}.site-theme-swatch--oled{background:#000}.site-theme-swatch--midnight{background:#29254d}.site-theme-swatch--forest{background:#203b29}.site-theme-swatch--ocean{background:#1b465b}.site-theme-swatch--sand{background:#8c6b42}.site-theme-swatch--rose{background:#784052}.site-theme-swatch--slate{background:#52647c}.site-theme-swatch--system{background:linear-gradient(90deg,#f2f0e9 50%,#171c17 50%)}
 .header__inner>.site-theme-control {margin-right:clamp(0px,1vw,12px)}
 @media(max-width:900px){.site-theme-trigger{width:36px;height:36px}.site-theme-menu{left:-8px}}
-@media(max-width:520px){.site-theme-menu{left:50%;transform:translateX(-50%);width:min(300px,calc(100vw - 24px))}.header__inner>.site-theme-control{margin-right:0}}
+@media(max-width:520px){.site-theme-menu{left:50%;transform:translateX(-50%);width:min(300px,calc(100vw - 24px))}.header__inner>.site-theme-control{margin-right:0}.header__inner>.site-theme-control .site-theme-menu{position:fixed;top:calc(var(--nav-h,64px) + 8px);left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));width:auto;max-width:320px;margin-inline:auto;max-height:calc(100dvh - var(--nav-h,64px) - 24px);overflow-y:auto;transform:none}}
 .site-theme-fallback {position:fixed;top:12px;right:12px;z-index:1000}
 
 /* These editorial surfaces previously used fixed light or dark colors.
