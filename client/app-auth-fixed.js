@@ -228,6 +228,7 @@
       ["Contact", "contact.html"]
     ];
     var currentPage = location.pathname.split('/').pop() || 'index.html';
+    if (!/\.html$/i.test(currentPage)) currentPage += '.html';
     var headerNav = $(".header__nav");
     if (headerNav) {
       headerNav.textContent = "";
@@ -259,8 +260,11 @@
       });
     }
   }
+  var authReturnFocus = null;
+  var authFocusTimer = 0;
   function openAuth(mode) {
     var modal = $("#auth-modal"); if (!modal) return;
+    if (modal.hidden) authReturnFocus = document.activeElement;
     var signup = mode === "signup";
     $("#auth-login-form").hidden = signup; $("#auth-signup-form").hidden = !signup;
     $("#auth-modal-mode").textContent = signup ? "CREATE ACCOUNT" : "ACCOUNT ACCESS";
@@ -269,10 +273,40 @@
     $("#auth-switch").textContent = signup ? "Already have an account? Sign in" : "New to Veyrion? Create an account";
     $("#auth-login-error").textContent = ""; $("#auth-login-error").classList.remove("is-success"); $("#auth-signup-error").textContent = "";
     modal.hidden = false; document.body.classList.add("auth-open");
-    window.setTimeout(function(){ (signup ? $("#auth-name") : $("#auth-email")).focus(); },40);
+    window.clearTimeout(authFocusTimer);
+    authFocusTimer = window.setTimeout(function(){
+      var field = signup ? $("#auth-name") : $("#auth-email");
+      if (!modal.hidden && field) field.focus();
+    },40);
   }
   window.veyrionOpenAuth = openAuth;
-  function closeAuth() { var modal=$("#auth-modal"); if(modal) modal.hidden=true; document.body.classList.remove("auth-open"); }
+  function closeAuth() {
+    var modal = $("#auth-modal");
+    if (!modal || modal.hidden) return;
+    window.clearTimeout(authFocusTimer);
+    modal.hidden = true;
+    document.body.classList.remove("auth-open");
+    var target = authReturnFocus;
+    authReturnFocus = null;
+    if (!target || target === document.body || !target.isConnected || !target.getClientRects().length || target.disabled) {
+      target = $(".header__account");
+    }
+    if (target && target.getClientRects().length) target.focus({preventScroll:true});
+  }
+  function authDialogKeydown(event) {
+    var modal = $("#auth-modal");
+    if (!modal || modal.hidden || event.defaultPrevented) return;
+    if (event.key === "Escape") { event.preventDefault(); closeAuth(); return; }
+    if (event.key !== "Tab") return;
+    var options = $$("button:not(:disabled),a[href],input:not(:disabled):not([type=hidden]),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex='-1'])", modal)
+      .filter(function(el) { return el.tabIndex >= 0 && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden"; });
+    if (!options.length) return;
+    var at = options.indexOf(document.activeElement);
+    if (at === -1 || (event.shiftKey && at === 0) || (!event.shiftKey && at === options.length - 1)) {
+      event.preventDefault();
+      (event.shiftKey ? options[options.length - 1] : options[0]).focus();
+    }
+  }
   function loadAccountProfile() {
     var panel = $("#account-member");
     if (!panel || !currentAccessToken || accountProfileToken === currentAccessToken) return;
@@ -424,7 +458,7 @@
         .catch(function(err){error.textContent=err.message||"We could not create your account.";})
         .finally(function(){if(button){button.disabled=false;button.textContent="Create account";}});
     });
-    document.addEventListener("keydown",function(event){if(event.key==="Escape" && !$("#auth-modal").hidden)closeAuth();});
+    document.addEventListener("keydown",authDialogKeydown);
     window.__veyrionAuthReady = true;
   }
 
@@ -595,6 +629,10 @@
         var target = $(id);
         if (!target) return;
         e.preventDefault();
+        if (a.matches(".skip-link,[data-anchor-focus]")) {
+          if (!target.hasAttribute("tabindex") && target.tabIndex < 0) target.setAttribute("tabindex","-1");
+          target.focus({preventScroll:true});
+        }
         var rect = target.getBoundingClientRect();
         var top = rect.top + window.pageYOffset - (document.querySelector(".atlas-index") ? 124 : 72);
         window.scrollTo({ top: top, behavior: reduceMotion ? "auto" : "smooth" });

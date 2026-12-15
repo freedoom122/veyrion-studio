@@ -292,3 +292,8 @@ html[data-veyrion-theme] .field #cf-type {
   white-space:nowrap;
   border:0;
 }
+
+/* The auth card has its own palette, independent of the page theme. */
+#auth-modal #auth-modal-mode {
+  color:var(--auth-muted,var(--text-2))!important;
+}
