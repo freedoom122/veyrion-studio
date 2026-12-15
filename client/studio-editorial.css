@@ -35,3 +35,9 @@ html[data-veyrion-theme] .studio-hero.hero{padding:0!important;min-height:0!impo
 .footer .footer__inner{display:flex!important;flex-wrap:wrap!important;gap:16px 24px!important}
 .footer .footer__nav{display:flex!important;flex-wrap:wrap!important;min-width:0!important;gap:8px 16px!important}
 .footer .footer__copy{white-space:normal!important}
+.studio-project{scroll-margin-top:135px}
+.studio-project .studio-project__grid{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:clamp(22px,6vw,88px);align-items:center}
+.studio-project__copy p:not(.studio-kicker){max-width:37ch;font:400 1.05rem/1.6 "DM Sans",system-ui,sans-serif;color:var(--text-2);margin:0 0 1.2rem}
+.studio-project__copy a{display:inline-block;font:650 .9rem/1.4 "DM Sans",system-ui,sans-serif;text-decoration:none}
+.studio-project__image{width:100%;height:auto;display:block;border:1px solid var(--border-2);border-radius:5px}
+@media(max-width:850px){.studio-project .studio-project__grid{grid-template-columns:1fr}}
