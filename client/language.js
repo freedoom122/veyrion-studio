@@ -155,13 +155,13 @@
     if (document.getElementById('veyrion-language-control')) return;
     var style = document.createElement('link');
     style.rel = 'stylesheet';
-    style.href = 'language.css';
+    style.href = 'language.css?v=20261216-mobile';
     document.head.appendChild(style);
 
     root = document.createElement('div');
     root.id = 'veyrion-language-control';
     root.className = 'v-language';
-    root.innerHTML = '<button class="v-language__trigger" type="button" aria-expanded="false" aria-controls="v-language-panel"><span class="v-language__flag" aria-hidden="true"></span><span class="v-language__label"></span><span class="v-language__chevron" aria-hidden="true">⌄</span></button><div class="v-language__panel" id="v-language-panel" hidden><div class="v-language__heading"><span>LANGUAGE & REGION</span><span>SELECT A LANGUAGE</span></div><label class="v-language__search-label" for="v-language-search">Find by country or language</label><input class="v-language__search" id="v-language-search" type="search" placeholder="Search…" autocomplete="off"><div class="v-language__options" role="listbox" aria-label="Available languages"></div><p class="v-language__note">Your preference is saved on this device.</p></div>';
+    root.innerHTML = '<button class="v-language__trigger" type="button" aria-expanded="false" aria-controls="v-language-panel"><svg class="v-language__globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span class="v-language__flag" aria-hidden="true"></span><span class="v-language__label"></span><span class="v-language__chevron" aria-hidden="true">⌄</span></button><div class="v-language__panel" id="v-language-panel" hidden><div class="v-language__heading"><span>LANGUAGE & REGION</span><span>SELECT A LANGUAGE</span></div><label class="v-language__search-label" for="v-language-search">Find by country or language</label><input class="v-language__search" id="v-language-search" type="search" placeholder="Search…" autocomplete="off"><div class="v-language__options" role="listbox" aria-label="Available languages"></div><p class="v-language__note">Your preference is saved on this device.</p></div>';
 
     var inner = document.querySelector('.header__inner');
     var toggle = inner && inner.querySelector('.header__toggle');
@@ -202,7 +202,7 @@
       panel.hidden = !panel.hidden;
       root.classList.toggle('is-open', !panel.hidden);
       trigger.setAttribute('aria-expanded', String(!panel.hidden));
-      if (!panel.hidden) search.focus();
+      if (!panel.hidden && !window.matchMedia('(pointer: coarse)').matches) search.focus();
     });
     search.addEventListener('input', function () { render(search.value); });
     document.addEventListener('click', function (event) {
@@ -213,10 +213,11 @@
       }
     });
     document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !panel.hidden) {
         panel.hidden = true;
         root.classList.remove('is-open');
         trigger.setAttribute('aria-expanded', 'false');
+        trigger.focus();
       }
     });
 
