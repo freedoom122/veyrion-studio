@@ -2,6 +2,7 @@
 .v-language{position:relative;z-index:120;flex:0 0 auto;font-family:var(--font-mono,'IBM Plex Mono',monospace);margin-left:4px}
 .v-language__trigger{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 9px;border:1px solid transparent;border-bottom-color:rgba(239,231,216,.2);border-radius:0;background:transparent;color:var(--text,#f1ede4);font:500 9px var(--font-mono,monospace);letter-spacing:.04em;cursor:pointer;transition:border-color .2s,color .2s,background .2s;white-space:nowrap}
 .v-language__trigger:hover,.v-language.is-open .v-language__trigger{border-color:rgba(207,117,88,.36);background:rgba(207,117,88,.06);color:#f6d9cc}
+.v-language__globe{display:none}
 .v-language__flag,.v-language__option-flag{font-family:system-ui,sans-serif;font-size:15px;line-height:1}
 .v-language__label{max-width:138px;overflow:hidden;text-overflow:ellipsis}
 .v-language__chevron{color:var(--accent,#cf7558);font-size:14px;transition:transform .2s}
@@ -27,5 +28,14 @@
 @keyframes vLangIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:1100px){.v-language{margin-left:auto;margin-right:8px}.v-language__trigger{min-height:36px;padding:0 7px}.v-language__label{max-width:118px}}
 @media(max-width:680px){.v-language{margin:0 4px 0 auto}.v-language__trigger{gap:6px;min-height:38px;padding:0 6px}.v-language__label{max-width:96px;font-size:8px}.v-language__panel{position:fixed;top:calc(var(--nav-h,64px) + 8px);right:12px;width:min(340px,calc(100vw - 24px))}.v-language__options{max-height:min(48vh,340px)}.v-language__toast{right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px)}}
-@media(max-width:360px){.v-language__label{max-width:74px}.v-language__trigger{font-size:8px}}
+@media(max-width:600px){
+  /* Override the legacy compact-header rule that hid this control. */
+  #veyrion-language-control{display:block !important;margin:0}
+  .v-language__trigger{justify-content:center;min-width:44px;min-height:44px;padding:0}
+  .v-language__globe{display:block;width:19px;height:19px}
+  .v-language__trigger .v-language__flag,.v-language__label,.v-language__chevron{display:none}
+}
+@media(max-width:380px){
+  .header .header__inner:has(#veyrion-language-control){padding-inline:0 !important;gap:6px !important}
+}
 @media(prefers-reduced-motion:reduce){.v-language__panel{animation:none}.v-language__trigger,.v-language__chevron,.v-language__toast{transition:none}}
