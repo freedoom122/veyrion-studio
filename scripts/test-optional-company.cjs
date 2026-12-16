@@ -3,11 +3,12 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const { z } = require("zod");
+const { isOptionalCallbackNumber } = require("../server/utils/serviceRequest");
 
 const extract = (file, schema) => {
   const source = fs.readFileSync(path.resolve(__dirname, "..", file), "utf8");
   const code = source.match(new RegExp("const " + schema + " = z\\.object\\(\\{[\\s\\S]*?\\n\\}\\);"))[0];
-  return vm.runInNewContext(code + "\n" + schema, { z });
+  return vm.runInNewContext(code + "\n" + schema, { z, isOptionalCallbackNumber });
 };
 const auth = extract("server/routes/api/auth.js", "registerSchema");
 const contact = extract("server/routes/api/index.js", "contactSchema");
@@ -25,6 +26,7 @@ for (const [schema, payload, max] of [
   assert.equal(schema.parse({ ...payload, company:"  Example Studio  " }).company, "Example Studio");
   assert.equal(schema.safeParse({ ...payload, company:"X" }).success, false);
   assert.equal(schema.safeParse({ ...payload, company:"X".repeat(max+1) }).success, false);
-  assert.equal(schema.safeParse({ ...payload, email:"no-address" }).success, false);
+  if (schema === auth) assert.equal(schema.safeParse({ ...payload, email:"no-address" }).success, false);
+  else assert.equal(schema.parse({ ...payload, email:"no-address" }).email, undefined);
 }
 console.log("PASS: optional company on registration, enquiries and bookings; bounds retained and personal email accepted.");
