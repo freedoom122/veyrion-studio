@@ -70,19 +70,19 @@ const contactController = {
       }
 
       const adminHtml = '<div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;max-width:600px;margin:0 auto;padding:32px;background:#0c0c0e;color:#fff;">'
-        + '<h2 style="color:#10B981;margin-bottom:8px;font-size:18px;">New Architecture Brief</h2>'
+        + '<h2 style="color:#10B981;margin-bottom:8px;font-size:18px;">New service enquiry</h2>'
         + '<p style="color:#71717A;font-size:13px;margin-bottom:24px;">Submitted via Veyrion Studio contact form</p>'
         + '<table style="width:100%;border-collapse:collapse;">'
         + '<tr><td style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.08);color:#71717A;font-size:12px;text-transform:uppercase;letter-spacing:0.1em;width:120px;">Name</td><td style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.08);color:#fff;font-size:14px;">' + escapeHtml(name) + '</td></tr>'
         + '<tr><td style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.08);color:#71717A;font-size:12px;text-transform:uppercase;letter-spacing:0.1em;">Email</td><td style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.08);color:#06B6D4;font-size:14px;">' + escapeHtml(email) + '</td></tr>'
         + '<tr><td style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.08);color:#71717A;font-size:12px;text-transform:uppercase;letter-spacing:0.1em;">Company</td><td style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.08);color:#fff;font-size:14px;">' + escapeHtml(company) + '</td></tr>'
-        + '<tr><td style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.08);color:#71717A;font-size:12px;text-transform:uppercase;letter-spacing:0.1em;">Project Type</td><td style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.08);color:#fff;font-size:14px;">' + escapeHtml(type || 'Not specified') + '</td></tr>'
-        + '<tr><td style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.08);color:#71717A;font-size:12px;text-transform:uppercase;letter-spacing:0.1em;vertical-align:top;">Brief</td><td style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.08);color:#A1A1AA;font-size:14px;line-height:1.6;">' + escapeHtml(brief) + '</td></tr>'
+        + '<tr><td style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.08);color:#71717A;font-size:12px;text-transform:uppercase;letter-spacing:0.1em;">Service</td><td style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.08);color:#fff;font-size:14px;">' + escapeHtml(type || 'Not specified') + '</td></tr>'
+        + '<tr><td style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.08);color:#71717A;font-size:12px;text-transform:uppercase;letter-spacing:0.1em;vertical-align:top;">Request</td><td style="padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.08);color:#A1A1AA;font-size:14px;line-height:1.6;white-space:pre-wrap;">' + escapeHtml(brief) + '</td></tr>'
         + '</table>'
         + '<p style="color:#71717A;font-size:12px;margin-top:24px;">Reply to respond directly to ' + escapeHtml(name) + ' at ' + escapeHtml(email) + '</p>'
         + '</div>';
 
-      const subject = '[Veyrion Enquiry] ' + company + ' - ' + (type || 'Project enquiry');
+      const subject = '[Veyrion Enquiry] ' + (type || 'Service enquiry').replace(/[\r\n]+/g, ' ');
       const text = 'New enquiry from ' + name + ' at ' + company + ' (' + email + ').\nProject type: ' + (type || 'Not specified') + '\n\nBrief:\n' + brief;
       let delivered = false;
       try {

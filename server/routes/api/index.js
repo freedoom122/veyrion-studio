@@ -14,6 +14,7 @@ const { rateLimit } = require('express-rate-limit');
 const { requireAuth, requireCustomerAuth } = require('../../middleware/auth');
 const validate = require('../../middleware/validate');
 const { z } = require('zod');
+const { isOptionalCallbackNumber, prepareServiceRequest } = require('../../utils/serviceRequest');
 
 router.use('/auth', authRoutes);
 router.use('/products', productRoutes);
@@ -26,16 +27,18 @@ router.use('/admin', adminRoutes);
 // Contact form endpoint
 const contactSchema = z.object({
   name: z.string().min(2).max(200),
-  email: z.string().email(),
+  phone: z.string().trim().max(32).refine(isOptionalCallbackNumber, "Enter a valid phone number or leave this blank.").default(""),
   company: z.string().trim().max(200).refine(value => value.length !== 1, "Enter at least 2 characters or leave this blank.").default(""),
-  type: z.string().optional(),
-  brief: z.string().min(40).max(5000),
+  type: z.string().trim().max(80).optional(),
+  brief: z.string().trim().min(1),
+  website: z.string().max(200).optional(),
 });
 const contactLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 3, standardHeaders: true, legacyHeaders: false, message: { success: false, error: { code: 'RATE_LIMITED', message: 'Too many contact requests. Please try again later.' } } });
 
 router.post('/contact', contactLimiter, requireCustomerAuth, validate(contactSchema), (req, res, next) => {
   const started = Number(req.get('x-form-started-at') || 0);
   if (String(req.body.website || '') || !started || Date.now() - started < 2500 || Date.now() - started > 86400000) return res.status(400).json({ success:false, error:{code:'BOT_CHECK_FAILED', message:'Please complete the form normally and try again.'} });
+  prepareServiceRequest(req);
   return contactController.submit(req,res,next);
 });
 
@@ -49,10 +52,10 @@ const bookingLimiter = rateLimit({
 
 const bookingSchema = z.object({
   name: z.string().trim().min(2).max(100),
-  email: z.string().trim().email().max(254),
+  phone: z.string().trim().max(32).refine(isOptionalCallbackNumber, "Enter a valid phone number or leave this blank.").default(""),
   company: z.string().trim().max(120).refine(value => value.length !== 1, "Enter at least 2 characters or leave this blank.").default(""),
   type: z.string().trim().min(2).max(80),
-  brief: z.string().trim().min(40).max(5000),
+  brief: z.string().trim().min(1),
   preferredDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   preferredTime: z.string().regex(/^(?:(09|10|11|12|13|14|15):(00|30)|16:00)$/),
   timezone: z.string().min(1).max(80),
@@ -62,7 +65,8 @@ const bookingSchema = z.object({
 router.post('/bookings', bookingLimiter, requireCustomerAuth, validate(bookingSchema), (req,res,next) => {
   const started = Number(req.get('x-form-started-at') || 0);
   if (String(req.body.website || '') || !started || Date.now() - started < 2500 || Date.now() - started > 86400000) return res.status(400).json({success:false,error:{code:'BOT_CHECK_FAILED',message:'Please complete the form normally and try again.'}});
-  req.body.email=req.user.email; req.body.name=req.user.name || req.body.name;
+  prepareServiceRequest(req);
+  req.body.name = req.user.name || req.body.name;
   return bookingController.create(req,res,next);
 });
 
