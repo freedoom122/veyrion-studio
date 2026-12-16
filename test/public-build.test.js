@@ -22,10 +22,15 @@ test('the public JavaScript bundle does not contain Node-only controllers', () =
   }
 });
 
-test('both public enquiry forms keep personal email, optional company, and a delayed-email note', () => {
+test('both service request forms use account email and keep optional company, phone and delayed-email notice', () => {
   for (const file of ['index.html', 'contact.html']) {
     const html = fs.readFileSync(path.join(publicDir, file), 'utf8');
-    assert.match(html, /<label\s+for="cf-email">Work email \/ Personal email<\/label>/, file);
+    const form = html.match(/<form id="contact-form"[\s\S]*?<\/form>/)?.[0];
+    assert.ok(form, file);
+    assert.doesNotMatch(form, /type="email"|name="email"|minlength="40"/, file);
+    assert.match(form, /<label for="cf-phone">Phone number \(optional\)<\/label>/, file);
+    assert.match(form, /<input type="tel" id="cf-phone" name="phone" autocomplete="tel" maxlength="32"/, file);
+    assert.match(form, /data-service="phone-repair">Phone Repair \/ Diagnostics/, file);
     const company = html.match(/<input\b(?=[^>]*\bid="cf-company")[^>]*>/i);
     assert.ok(company, file);
     assert.doesNotMatch(company[0], /\srequired(?:\s|=|>)/i, file);
