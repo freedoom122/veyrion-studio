@@ -1031,6 +1031,14 @@
     var errorBox = $("#form-error", form);
     form.dataset.startedAt = String(Date.now());
 
+    // Only select a value backed by an existing, named option.
+    var service = new URLSearchParams(location.search).get("service");
+    var serviceSelect = form.elements.type;
+    if (service && serviceSelect && form.getAttribute("action") === "/api/v1/contact") {
+      var serviceOption = Array.from(serviceSelect.options).find(function (opt) { return opt.dataset.service === service; });
+      if (serviceOption) serviceSelect.value = serviceOption.value;
+    }
+
     if (timezoneInput) {
       try { timezoneInput.value = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; }
       catch (_) { timezoneInput.value = "UTC"; }
@@ -1042,12 +1050,14 @@
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      if (!requireCustomerAuth()) return;
       $$(".is-invalid", form).forEach(function (n) { n.classList.remove("is-invalid"); });
       $$(".field-error", form).forEach(function (n) { n.textContent = ""; });
       if (errorBox) { errorBox.hidden = true; errorBox.textContent = ""; }
 
       var name = form.elements.name;
-      var email = form.elements.email;
+      var phone = form.elements.phone;
+      var callback = phone ? phone.value.trim() : "";
       var company = form.elements.company;
       var type = form.elements.type;
       var brief = form.elements.brief;
@@ -1061,13 +1071,15 @@
       }
 
       if (!name.value.trim() || name.value.trim().length < 2) fail(name, "Enter your name.");
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) fail(email, "Enter a valid email address.");
+      if (callback && (!/^\+?[0-9 ()-]+$/.test(callback) || !/^\d{7,15}$/.test(callback.replace(/\D/g, "")))) {
+        fail(phone, "Enter a valid phone number or leave this blank.");
+      }
       if (company.value.trim().length === 1) fail(company, "Enter at least 2 characters or leave this blank.");
-      if (!type.value) fail(type, "Select a project type.");
+      if (!type.value) fail(type, "Select a service.");
       var isBooking = Boolean(dateInput && timeInput);
       if (isBooking && !dateInput.value) fail(dateInput, "Choose a preferred date.");
       if (isBooking && !timeInput.value) fail(timeInput, "Choose a preferred time.");
-      if (!brief.value.trim() || brief.value.trim().length < 40) fail(brief, "Give us at least 40 characters so we can prepare.");
+      if (!brief.value.trim()) fail(brief, "Tell us what you need.");
 
       if (firstBad) { firstBad.focus(); return; }
 
@@ -1077,7 +1089,7 @@
 
       var payload = {
         name: name.value.trim(),
-        email: email.value.trim(),
+        phone: callback,
         company: company.value.trim(),
         type: type.value,
         brief: brief.value.trim(),
@@ -1087,11 +1099,6 @@
         payload.preferredDate = dateInput.value;
         payload.preferredTime = timeInput.value;
         payload.timezone = timezoneInput && timezoneInput.value ? timezoneInput.value : "UTC";
-      }
-
-      if (!requireCustomerAuth()) {
-        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = originalLabel; }
-        return;
       }
 
       fetch(API_BASE + (isBooking ? "/api/v1/bookings" : "/api/v1/contact"), {

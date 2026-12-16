@@ -76,8 +76,9 @@
                 <p class="field-error" aria-live="polite"></p>
               </div>
               <div class="field">
-                <label for="cf-email">Work email / Personal email</label>
-                <input type="email" id="cf-email" name="email" required autocomplete="email">
+                <label for="cf-phone">Phone number (optional)</label>
+                <input type="tel" id="cf-phone" name="phone" autocomplete="tel" maxlength="32" aria-describedby="cf-phone-help">
+                <p class="field-help" id="cf-phone-help">Leave this blank if you prefer a reply by email.</p>
                 <p class="field-error" aria-live="polite"></p>
               </div>
               <div class="field">
@@ -86,23 +87,40 @@
                 <p class="field-error" aria-live="polite"></p>
               </div>
               <div class="field">
-                <label for="cf-type">Project Type</label>
+                <label for="cf-type">Service</label>
                 <select id="cf-type" name="type" required>
-                  <option value="">Select a type</option>
-                  <option>Custom Application</option>
-                  <option>Backend Platform</option>
-                  <option>Automation</option>
-                  <option>AI System</option>
-                  <option>Data Infrastructure</option>
-                  <option>Legacy Modernization</option>
-                  <option>Video Editing</option>
-                  <option>Other</option>
+                  <option value="">Select a service</option>
+                  <optgroup label="Digital services">
+                    <option data-service="website">Website / Frontend</option>
+                    <option data-service="application">Custom Application</option>
+                    <option data-service="backend">Backend Platform</option>
+                    <option data-service="saas">SaaS / Internal Tools</option>
+                    <option data-service="automation">Automation</option>
+                    <option data-service="ai">AI System</option>
+                    <option data-service="data">Data Infrastructure</option>
+                    <option data-service="cloud">Cloud / Deployment</option>
+                    <option data-service="security">Security Engineering</option>
+                    <option data-service="modernization">Legacy Modernization</option>
+                    <option data-service="games">Game Development</option>
+                    <option data-service="video">Video Editing</option>
+                  </optgroup>
+                  <optgroup label="Phone and device repair">
+                    <option data-service="phone-repair">Phone Repair / Diagnostics</option>
+                    <option data-service="screen">Screen Repair</option>
+                    <option data-service="battery">Battery Replacement</option>
+                    <option data-service="charging">Charging Port / Charging Problems</option>
+                    <option data-service="camera-audio">Camera / Speaker / Microphone</option>
+                    <option data-service="liquid">Liquid Damage Assessment</option>
+                    <option data-service="phone-software">Phone Software / Setup</option>
+                    <option data-service="other-repair">Other Device Repair</option>
+                  </optgroup>
+                  <option data-service="other">Other</option>
                 </select>
                 <p class="field-error" aria-live="polite"></p>
               </div>
 <div class="field">
-                <label for="cf-brief">Project Brief</label>
-                <textarea id="cf-brief" name="brief" required rows="5" minlength="40" placeholder="Tell us what you're building and the constraints we should know about..."></textarea>
+                <label for="cf-brief">What do you need help with?</label>
+                <textarea id="cf-brief" name="brief" required rows="5" placeholder="For repairs: device make, model, and what stopped working. For other services: tell us what you need."></textarea>
                 <p class="field-error" aria-live="polite"></p>
               </div>
               <div class="form-honeypot" aria-hidden="true">
@@ -111,7 +129,7 @@
               </div>
               <p class="form-error" id="form-error" role="alert" hidden></p>
               <button type="submit" class="btn btn--primary">Send enquiry</button>
-              <p class="contact__legal">Replies depend on current availability.</p>
+              <p class="contact__legal">Sign in or create an account to send your request. Replies go to the email on your account.</p>
             </form>
             <div id="form-success" hidden>
               <h3>Enquiry received.</h3>
@@ -122,6 +140,11 @@
           </div>
 
           <div class="contact-page__side">
+            <div class="contact-page__block">
+              <span class="contact-page__label">LOCAL DEVICE REPAIR</span>
+              <a href="/phone-repair" class="contact-page__value">Phone repair in Beclean</a>
+              <p>Call, use WhatsApp, or send a repair request here.</p>
+            </div>
             <div class="contact-page__block">
               <span class="contact-page__label">EMAIL</span>
               <a href="contact.html" class="contact-page__value">Contact Marcu</a>
@@ -180,7 +203,7 @@
       <span class="footer__copy">&copy; 2026 Veyrion &middot; Independent software project.</span>
     </div>
   </footer>
-<script src="app-auth-fixed.js?v=20261216-recovery1" defer></script>
+<script src="app-auth-fixed.js?v=20261216-service-requests1" defer></script>
   <div class="auth-modal" id="auth-modal" hidden><div class="auth-modal__backdrop" data-auth-close></div><section class="auth-modal__card" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title"><button class="auth-modal__close" type="button" data-auth-close aria-label="Close">×</button><p class="section__label" id="auth-modal-mode">ACCOUNT ACCESS</p><h2 id="auth-modal-title">Welcome to Veyrion.</h2><p class="auth-modal__sub" id="auth-modal-sub">Sign in to send a project brief.</p><form id="auth-login-form" class="auth-form"><div class="field"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div class="field"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button class="btn btn--primary" type="submit">Sign in</button><p class="auth-error" id="auth-login-error"></p><button class="auth-switch auth-forgot" id="auth-forgot-password" type="button">Forgot your password?</button></form><form id="auth-signup-form" class="auth-form" hidden><div class="field"><label for="auth-name">Name</label><input id="auth-name" type="text" autocomplete="name" minlength="2" required></div><div class="field"><label for="auth-signup-email">Work email</label><input id="auth-signup-email" type="email" autocomplete="email" required></div><div class="field"><label for="auth-company">Company</label><input id="auth-company" type="text" autocomplete="organization" placeholder="Optional"></div><div class="field"><label for="auth-signup-password">Password</label><input id="auth-signup-password" type="password" autocomplete="new-password" minlength="14" required></div><button class="btn btn--primary" type="submit">Create account</button><p class="auth-error" id="auth-signup-error"></p></form><button class="auth-switch" id="auth-switch" type="button">Need an account? Create one</button><p class="auth-modal__note">Account required for enquiries. This helps prevent spam and keeps your project history attached to you.</p></section></div>
 <script src="language.js" defer></script>
 </body>
