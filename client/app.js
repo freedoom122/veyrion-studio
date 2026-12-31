@@ -215,6 +215,7 @@
     if (duplicateMobileAuth) duplicateMobileAuth.remove();
     var navItems = [
       ["Home", "index.html"],
+      ["FixProof", "fixproof.html"],
       ["About", "about.html"],
       ["Backend", "backend.html"],
       ["Frontend", "frontend.html"],
@@ -235,7 +236,7 @@
         var link = document.createElement("a");
         link.href = item[1];
         link.textContent = item[0];
-        if (item[1] === currentPage) {
+        if (item[1].replace(/\.html$/, "") === currentPage.replace(/\.html$/, "")) {
           link.classList.add("is-active");
           link.setAttribute("aria-current", "page");
         }
@@ -251,7 +252,7 @@
         var link = document.createElement("a");
         link.href = item[1];
         link.textContent = item[0];
-        if (item[1] === currentPage) {
+        if (item[1].replace(/\.html$/, "") === currentPage.replace(/\.html$/, "")) {
           link.classList.add("is-active");
           link.setAttribute("aria-current", "page");
         }
@@ -475,6 +476,7 @@
       '<div class="mobile-nav__eyebrow">VEYRION / MENU</div>',
       '<nav aria-label="Mobile navigation">',
       '<a href="index.html">Home</a>',
+      '<a href="fixproof.html">FixProof</a>',
       '<a href="services.html">Services</a>',
       '<a href="case-studies.html">Work</a>',
       '<a href="about.html">About</a>',
@@ -1421,7 +1423,7 @@
      INIT
      ============================================================ */
 
-  function loadSharedAtlasExperience(){document.querySelectorAll('[data-veyrion-atlas],.atlas-checker').forEach(function(el){el.remove();});var l=document.createElement('link');l.rel='stylesheet';l.href='/atlas.css?v=20261118-4';document.head.appendChild(l);var s=document.createElement('script');s.src='/atlas.js?v=20261118-4';s.async=false;s.onerror=function(){console.error('[VEYRION] Atlas module failed to load.');};document.body.appendChild(s);}
+  function loadSharedAtlasExperience(){document.querySelectorAll('[data-veyrion-atlas],.atlas-checker').forEach(function(el){el.remove();});var l=document.createElement('link');l.rel='stylesheet';l.href='/atlas.css?v=20261118-4';document.head.appendChild(l);var s=document.createElement('script');s.src='/atlas.js?v=20261228-launch';s.async=false;s.onerror=function(){console.error('[VEYRION] Atlas module failed to load.');};document.body.appendChild(s);}
 
   function safe(fn) { try { fn(); } catch (e) { /* keep optional page enhancements isolated */ } }
 
