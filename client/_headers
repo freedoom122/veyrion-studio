@@ -1,11 +1,24 @@
+# Cloudflare Pages static responses. API security headers are managed separately.
+/*
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Recovery must never inherit the weaker framing policy or combine header values.
 /reset-password
+  ! Content-Security-Policy
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+  ! X-Frame-Options
+  X-Frame-Options: DENY
   Cache-Control: no-store
   Referrer-Policy: no-referrer
-  X-Frame-Options: DENY
   X-Robots-Tag: noindex, nofollow
 
 /reset-password.html
+  ! Content-Security-Policy
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+  ! X-Frame-Options
+  X-Frame-Options: DENY
   Cache-Control: no-store
   Referrer-Policy: no-referrer
-  X-Frame-Options: DENY
   X-Robots-Tag: noindex, nofollow
