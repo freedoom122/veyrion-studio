@@ -292,3 +292,8 @@ html[data-veyrion-theme] .field #cf-type {
   white-space:nowrap;
   border:0;
 }
+
+/* Keep the auth card label in its own contrast palette. */
+#auth-modal #auth-modal-mode {
+  color:var(--auth-muted,var(--text-2))!important;
+}
