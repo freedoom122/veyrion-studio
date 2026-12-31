@@ -15,13 +15,14 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261118-2">
 <link rel="stylesheet" href="/brand-identity.css?v=20261118-2">
 <link rel="stylesheet" href="/site-themes.css?v=20261214-contrast1">
-<script src="/site-themes.js?v=20261214-theme-retention1" defer></script>
+<script src="/site-themes.js?v=20261228-launch" defer></script>
 
 <link rel="stylesheet" href="/site-policies.css?v=1">
 <script src="/site-policies.js?v=1" defer></script>
 <link rel="stylesheet" href="/studio-editorial.css?v=20261215-2">
+<link rel="stylesheet" href="/launch.css?v=1">
 </head>
-<body>
+<body class="vs-launch vs-work">
 
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="scroll-progress" aria-hidden="true"></div>
@@ -37,12 +38,12 @@
       <a href="games.html">Games</a>
       <a href="security.html">Security</a>
       <a href="services.html">Services</a>
-      <a href="case-studies.html">Work</a>
+      <a href="case-studies.html">Work</a><a href="fixproof.html">FixProof</a>
       <a href="about.html">About</a>
       <a href="contact.html">Contact</a>
     </nav>
     <div class="header__right">
-      <span class="header__status"><span class="header__dot"></span>Concept / 2025</span>
+      <span class="header__status"><span class="header__dot"></span>Independent studio</span>
       <a class="header__account" href="account.html" aria-label="Your account" title="Your account"><svg class="account-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.8" r="3.25"></circle><path d="M4.7 20c.7-3.7 3.55-5.85 7.3-5.85s6.6 2.15 7.3 5.85"></path></svg><span class="account-label">Your account</span></a>
       <a href="contact.html" class="header__cta">Start a conversation</a>
     </div>
@@ -51,16 +52,27 @@
 </header>
 <div class="mobile-nav" id="mobile-menu" hidden>
   <button type="button" class="mobile-nav__close" aria-label="Close menu">&times;</button>
-  <a href="index.html">Home</a><a href="backend.html">Backend</a><a href="frontend.html">Frontend</a><a href="saas.html">SaaS</a><a href="games.html">Games</a><a href="security.html">Security</a><a href="services.html">Services</a><a href="case-studies.html">Work</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+  <a href="index.html">Home</a><a href="backend.html">Backend</a><a href="frontend.html">Frontend</a><a href="saas.html">SaaS</a><a href="games.html">Games</a><a href="security.html">Security</a><a href="services.html">Services</a><a href="case-studies.html">Work</a><a href="fixproof.html">FixProof</a><a href="about.html">About</a><a href="contact.html">Contact</a>
 </div>
 
-  <main id="main"><section class="page-hero"><div class="page-hero__inner"><p class="page-hero__eyebrow">PROJECTS / EXPERIMENTS</p><h1 class="page-hero__title">Selected projects</h1><p class="page-hero__sub">A look at what I’ve built on my own and with teams, including projects still in progress.</p></div></section><section class="section studio-project" id="clipforge" aria-labelledby="clipforge-title">
+  <main id="main"><section class="page-hero"><div class="page-hero__inner"><p class="page-hero__eyebrow">Veyrion Studios · Portfolio</p><h1 class="page-hero__title">Selected projects</h1><p class="page-hero__sub">Try my Windows troubleshooting app and browser video editor, or explore my work in robotics and game development.</p></div></section>
+<section class="fp-project" id="fixproof" aria-labelledby="fixproof-title">
+  <div class="fp-project-copy">
+    <p class="studio-kicker">Windows troubleshooting · Web and desktop</p>
+    <h2 id="fixproof-title" translate="no">FixProof</h2>
+    <p>I built FixProof to answer two questions after a PC problem starts. What should I try first? How do I put things back?</p>
+    <p>Describe the symptom, check the impact of a change and record whether it helped. The Windows app can also read a screenshot locally.</p>
+    <div class="fp-actions"><a class="fp-open" href="https://fixproof.veyrionstudios.com/">Open FixProof <span aria-hidden="true">↗</span></a><a class="fp-more" href="fixproof.html">See how it works →</a></div>
+  </div>
+  <a class="fp-project-art" href="fixproof.html" aria-label="Explore FixProof"><img class="fp-chip" src="https://fixproof.veyrionstudios.com/processor.webp" width="1254" height="1254" alt="" decoding="async" fetchpriority="high"></a>
+</section>
+<section class="section studio-project" id="clipforge" aria-labelledby="clipforge-title">
   <div class="section__inner studio-project__grid">
     <div class="studio-project__copy">
       <p class="studio-kicker">Personal project / Video tools</p>
       <h2 class="section__title" id="clipforge-title">ClipForge</h2>
-      <p>I built ClipForge to turn a long recording into captioned vertical clips. You pick a video and an editing style; the browser handles the processing without uploading your footage.</p>
-      <a class="studio-secondary" href="https://freedoom122.github.io/clipforge/">Test the program! <span aria-hidden="true">↗</span></a>
+      <p>I built ClipForge to turn a long recording into captioned vertical clips. Pick a video and an editing style. Your browser processes the footage locally.</p>
+      <a class="studio-secondary" href="https://freedoom122.github.io/clipforge/">Open ClipForge <span aria-hidden="true">↗</span></a>
     </div>
     <img class="studio-project__image" src="/assets/clipforge-interface.webp" width="1280" height="720" alt="ClipForge’s video drop area and editing style options before a video is selected" decoding="async">
   </div>
@@ -76,11 +88,10 @@
       <nav class="footer__nav" aria-label="Footer">
         <a href="index.html#capabilities">Capabilities</a>
         <a href="case-studies.html">Case Studies</a>
+        <a href="fixproof.html">FixProof</a>
         <a href="services.html">Services</a>
         <a href="blog.html">Blog</a>
-    <a href="blog.html">Blog</a>
         <a href="about.html">About</a>
-        <a href="contact.html">Contact</a>
         <a href="contact.html">Contact Marcu</a>
       </nav>
       <div class="footer__social">
@@ -91,7 +102,7 @@
       <span class="footer__copy">&copy; 2026 Veyrion &middot; Independent software project.</span>
     </div>
   </footer>
-<script src="app.js?v=20261213-11" defer></script>
+<script src="app.js?v=20261228-launch" defer></script>
 <script src="language.js" defer></script>
 </body>
 </html>

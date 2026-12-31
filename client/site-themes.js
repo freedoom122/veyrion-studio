@@ -72,7 +72,7 @@
   function createExplorer(){
     if(document.querySelector(".site-explorer"))return;
     var groups=[
-      ["Start here",[["Home","/"],["Services","/services"],["Case Studies","/case-studies"],["Process","/process"],["About","/about"],["Contact","/contact"],["Account","/account"]]],
+      ["Start here",[["Home","/"],["FixProof","/fixproof"],["Services","/services"],["Case Studies","/case-studies"],["Process","/process"],["About","/about"],["Contact","/contact"],["Account","/account"]]],
       ["What we do",[["Backend","/backend"],["Frontend","/frontend"],["SaaS","/saas"],["Games","/games"],["Security","/security"],["Phone Repair","/phone-repair"]]],
       ["Resources",[["Blog","/blog"],["Docs","/docs"],["FAQ","/faq"],["Open Source","/opensource"],["Changelog","/changelog"],["Careers","/careers"]]],
       ["Site policies",[["Terms","/terms"],["Privacy","/privacy"],["Cookies","/cookies"]]]

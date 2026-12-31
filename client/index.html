@@ -8,7 +8,7 @@
   <meta property="og:image" content="https://veyrionstudios.com/assets/veyrion-official.webp">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://veyrionstudios.com/assets/veyrion-official.webp">
-  <title>Veyrion | Software project by Marcu Brasovean</title>
+  <title>Veyrion Studios · Websites, apps and automation</title>
   <link rel="canonical" href="https://veyrionstudios.com/">
   <meta name="description" content="Veyrion Studios builds custom backend, frontend and SaaS products, games, automation and security systems. We also handle hands-on phone repair and technical work."> 
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -23,13 +23,14 @@
   <link rel="stylesheet" href="refinements.css?v=20261213-4">
 <link rel="stylesheet" href="/brand-identity.css?v=20261118-2">
 <link rel="stylesheet" href="/site-themes.css?v=20261214-contrast1">
-<script src="/site-themes.js?v=20261214-theme-retention1" defer></script>
+<script src="/site-themes.js?v=20261228-launch" defer></script>
 
 <link rel="stylesheet" href="/site-policies.css?v=1">
 <script src="/site-policies.js?v=1" defer></script>
 <link rel="stylesheet" href="/studio-editorial.css?v=20261215-2">
+<link rel="stylesheet" href="/launch.css?v=1">
 </head>
-<body>
+<body class="vs-launch vs-home">
 
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="scroll-progress" aria-hidden="true"></div>
@@ -41,6 +42,7 @@
       <nav class="header__nav" aria-label="Main">
         <a href="index.html#capabilities">Capabilities</a>
         <a href="case-studies.html">Case Studies</a>
+        <a href="fixproof.html">FixProof</a>
         <a href="services.html">Services</a>
         <a href="backend.html">Backend</a>
         <a href="frontend.html">Frontend</a>
@@ -66,6 +68,7 @@
     <button type="button" class="mobile-nav__close" aria-label="Close menu">&times;</button>
     <a href="#capabilities">Capabilities</a>
     <a href="case-studies.html">Case Studies</a>
+        <a href="fixproof.html">FixProof</a>
     <a href="services.html">Services</a>
         <a href="blog.html">Blog</a>
     <a href="about.html">About</a>
@@ -78,35 +81,31 @@
     <section class="hero hero--editorial studio-hero" id="hero">
       <div class="hero__inner studio-hero__grid">
         <div class="hero__left studio-hero__copy">
-          <p class="studio-kicker">Veyrion Studios · by Marcu Brasovean</p>
+          <p class="studio-kicker">Independent studio · Marcu Brasovean</p>
           <h1 class="studio-title">Websites, apps<br>and <em>automation.</em></h1>
-          <p class="studio-lede">I build for individuals and small teams. If you need a new site, an internal tool, or a fix for something you already use, tell me where you’re stuck.</p>
+          <p class="studio-lede">I build websites, desktop apps and tools that take repetitive work off your hands. I work with individuals and small teams.</p>
           <div class="studio-actions">
-            <a href="contact.html" class="studio-primary">Tell me what you need <span aria-hidden="true">↗</span></a>
+            <a href="contact.html" class="studio-primary">Start a project <span aria-hidden="true">↗</span></a>
             <a href="case-studies.html" class="studio-secondary">See my work <span aria-hidden="true">→</span></a>
           </div>
         </div>
-        <a class="studio-feature" href="case-studies.html#clipforge" aria-label="See the ClipForge project">
-          <div class="studio-feature__top"><span>Personal project / 01</span><span aria-hidden="true">↗</span></div>
-          <div class="studio-feature__heading"><strong>ClipForge</strong><span>Turn a long recording into vertical clips in your browser.</span></div>
-          <svg viewBox="0 0 550 292" aria-hidden="true" focusable="false">
-  <defs><pattern id="edit-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#433e36" stroke-opacity=".23"/></pattern></defs>
-  <rect x="1" y="1" width="548" height="290" rx="3" fill="url(#edit-grid)" stroke="#8e7c63" stroke-opacity=".46"/>
-  <rect x="37" y="55" width="220" height="138" rx="3" fill="#26231e" stroke="#786a55"/>
-  <rect x="53" y="71" width="188" height="105" fill="#ae7955"/>
-  <path d="M53 150l56-44 35 25 52-45 45 39v51H53z" fill="#49372d"/>
-  <circle cx="181" cy="106" r="13" fill="#eac195"/>
-  <path d="M55 215H255M55 229H215" stroke="#746754" stroke-width="2"/>
-  <path d="M282 150h67m-10-10 10 10-10 10" stroke="#eac195" stroke-width="2" fill="none"/>
-  <rect x="379" y="34" width="127" height="226" rx="7" fill="#26231e" stroke="#eac195"/>
-  <rect x="390" y="47" width="105" height="184" rx="2" fill="#ae7955"/>
-  <path d="M390 157l41-39 20 15 44-49v147H390z" fill="#49372d"/>
-  <circle cx="458" cy="95" r="12" fill="#eac195"/>
-  <path d="M411 192h63m-58 12h53M421 244h43" stroke="#f0cba3" stroke-width="3"/>
-</svg>
-        </a>
+        <article class="fp-feature" aria-labelledby="fp-feature-title">
+          <div class="fp-stamp"><span>Featured app</span><span>Windows 10 &amp; 11</span></div>
+          <div class="fp-feature-art"><img class="fp-chip" src="https://fixproof.veyrionstudios.com/processor.webp" width="1254" height="1254" alt="" decoding="async" fetchpriority="high"></div>
+          <div class="fp-feature-footer">
+            <div>
+              <h2 id="fp-feature-title"><a href="fixproof.html" translate="no">FixProof</a></h2>
+              <p>Test a Windows fix and see how to undo each change.</p>
+            </div>
+            <a class="fp-open" href="https://fixproof.veyrionstudios.com/">Open FixProof <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
       </div>
     </section>
+    <div class="vs-project-line">
+      <a href="https://fixproof.veyrionstudios.com/codes"><span>FixProof</span> Windows error lookup <span aria-hidden="true">→</span></a>
+      <a href="case-studies.html#clipforge"><span>ClipForge</span> Browser video editor <span aria-hidden="true">→</span></a>
+    </div>
 
     <!-- ====== CAPABILITIES ====== -->
     <section class="section" id="capabilities">
@@ -122,13 +121,13 @@
           </article>
           <article class="bento-card">
             <span class="bento-card__num">02</span>
-            <h3 class="bento-card__title">Automation that earns its place</h3>
+            <h3 class="bento-card__title">Workflow automation</h3>
             <p class="bento-card__body">Small tools and repeatable workflows that connect services, reduce repetitive steps and make routine tasks easier to manage.</p>
             <div class="bento-card__tags"><span>Python</span><span>APIs</span><span>Bots</span></div>
           </article>
           <article class="bento-card">
             <span class="bento-card__num">03</span>
-            <h3 class="bento-card__title">Frontend people actually want to use</h3>
+            <h3 class="bento-card__title">Frontend development</h3>
             <p class="bento-card__body">Responsive websites and interfaces built with HTML, CSS and JavaScript, with attention to clarity, speed and mobile use.</p>
             <div class="bento-card__tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
           </article>
@@ -448,30 +447,30 @@
       <nav class="footer__nav" aria-label="Footer">
         <a href="#capabilities">Capabilities</a>
         <a href="case-studies.html">Case Studies</a>
+        <a href="fixproof.html">FixProof</a>
         <a href="services.html">Services</a>
         <a href="blog.html">Blog</a>
         <a href="process.html">Process</a>
         <a href="about.html">About</a>
-        <a href="#contact">Contact</a>
         <a href="contact.html">Contact Marcu</a>
         <a href="/terms">Terms of Service</a>
           <a href="/privacy">Privacy Policy</a>
           <a href="cookies.html">Cookie Policy</a>
       </nav>
       
-      <span class="footer__copy">&copy; 2026 Veyrion &middot; Independent software project. &middot; Independent software project &middot; Online</span>
+      <span class="footer__copy">&copy; 2026 Veyrion &middot; Independent software studio.</span>
     </div>
   </footer>
 
-  <div class="back-to-top" id="back-to-top" aria-label="Back to top">
+  <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
-  </div>
+  </button>
 
   <div class="toast" id="toast-global" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-<script src="app.js?v=20261216-service-requests1" defer></script>
+<script src="app.js?v=20261228-launch" defer></script>
   <script src="experience.js?v=20261118-2" defer></script>
 
   <div class="auth-modal" id="auth-modal" hidden><div class="auth-modal__backdrop" data-auth-close></div><section class="auth-modal__card" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title"><button class="auth-modal__close" type="button" data-auth-close aria-label="Close">×</button><p class="section__label" id="auth-modal-mode">ACCOUNT ACCESS</p><h2 id="auth-modal-title">Welcome to Veyrion.</h2><p class="auth-modal__sub" id="auth-modal-sub">Sign in to send a project brief.</p><form id="auth-login-form" class="auth-form"><div class="field"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required></div><div class="field"><label for="auth-password">Password</label><input id="auth-password" type="password" autocomplete="current-password" required></div><button class="btn btn--primary" type="submit">Sign in</button><p class="auth-error" id="auth-login-error"></p><button class="auth-switch auth-forgot" id="auth-forgot-password" type="button">Forgot your password?</button></form><form id="auth-signup-form" class="auth-form" hidden><div class="field"><label for="auth-name">Name</label><input id="auth-name" type="text" autocomplete="name" minlength="2" required></div><div class="field"><label for="auth-signup-email">Work email</label><input id="auth-signup-email" type="email" autocomplete="email" required></div><div class="field"><label for="auth-company">Company</label><input id="auth-company" type="text" autocomplete="organization" minlength="2" required></div><div class="field"><label for="auth-signup-password">Password</label><input id="auth-signup-password" type="password" autocomplete="new-password" minlength="14" required></div><button class="btn btn--primary" type="submit">Create account</button><p class="auth-error" id="auth-signup-error"></p></form><button class="auth-switch" id="auth-switch" type="button">Need an account? Create one</button><p class="auth-modal__note">Account required for enquiries. This helps prevent spam and keeps your project history attached to you.</p></section></div>
