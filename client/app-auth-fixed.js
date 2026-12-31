@@ -259,6 +259,156 @@
       });
     }
   }
+  var SOCIAL_AUTH_PENDING_KEY = "veyrion.auth.pkce.v1";
+  var SOCIAL_AUTH_PROVIDERS = [
+    ["google", "Google"]
+  ];
+  var socialSettingsRequest = null;
+  var socialSettingsExpiresAt = 0;
+  var googleEnabled = false;
+
+  function socialAuthNotice(message) {
+    var status = $("#auth-social-status");
+    if (status) { status.textContent = message || ""; status.hidden = !message; }
+  }
+
+  function socialAuthBase64(bytes) {
+    return btoa(String.fromCharCode.apply(null, new Uint8Array(bytes)))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  async function startSocialSignIn(provider, controls) {
+    if (provider !== "google" || !googleEnabled || Date.now() >= socialSettingsExpiresAt) {
+      showEnabledSocialProviders();
+      return;
+    }
+    if (!window.VeyrionPolicies || !window.VeyrionPolicies.hasAccepted()) return;
+    if (controls.dataset.busy === "true") return;
+    controls.dataset.busy = "true";
+    controls.querySelectorAll("button").forEach(function(button) { button.disabled = true; });
+    socialAuthNotice("");
+    try {
+      var verifier = socialAuthBase64(window.crypto.getRandomValues(new Uint8Array(32)));
+      var digest = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+      var authorize = new URL("/auth/v1/authorize", SUPABASE_URL);
+      authorize.searchParams.set("provider", provider);
+      authorize.searchParams.set("redirect_to", location.origin + "/account");
+      authorize.searchParams.set("code_challenge", socialAuthBase64(digest));
+      authorize.searchParams.set("code_challenge_method", "s256");
+      sessionStorage.setItem(SOCIAL_AUTH_PENDING_KEY, JSON.stringify({
+        verifier: verifier,
+        provider: provider,
+        origin: location.origin,
+        startedAt: Date.now(),
+        fromContact: /^\/contact(?:\.html)?\/?$/.test(location.pathname)
+      }));
+      location.assign(authorize.href);
+    } catch (_) {
+      try { sessionStorage.removeItem(SOCIAL_AUTH_PENDING_KEY); } catch (_) {}
+      controls.dataset.busy = "false";
+      controls.querySelectorAll("button").forEach(function(button) { button.disabled = false; });
+      socialAuthNotice("Could not start social sign-in. Please try again or continue with email.");
+    }
+  }
+
+  function showEnabledSocialProviders() {
+    if (!/^\/(?:account|contact)(?:\.html)?\/?$/.test(location.pathname)) return;
+    var switcher = $("#auth-switch");
+    if (!switcher || socialSettingsRequest || Date.now() < socialSettingsExpiresAt) return;
+    googleEnabled = false;
+    var existing = $("#auth-social-options");
+    if (existing) existing.hidden = true;
+    socialSettingsRequest = fetch(SUPABASE_URL + "/auth/v1/settings", {
+      headers: { apikey: SUPABASE_PUBLIC_KEY }, cache: "no-store"
+    }).then(function(response) {
+      if (!response.ok) throw new Error("Sign-in settings unavailable");
+      return response.json();
+    }).then(function(settings) {
+      var enabled = SOCIAL_AUTH_PROVIDERS.filter(function(provider) {
+        return settings && settings.external && settings.external[provider[0]] === true;
+      });
+      googleEnabled = enabled.length === 1;
+      var region = $("#auth-social-options");
+      if (!region && enabled.length) {
+        region = document.createElement("section");
+        region.id = "auth-social-options";
+        region.className = "auth-form";
+        region.setAttribute("aria-label", "Continue with an existing account");
+        switcher.parentNode.insertBefore(region, switcher);
+      }
+      if (region) {
+        var title = document.createElement("p");
+        title.className = "auth-modal__note";
+        title.textContent = "Or continue with";
+        var controls = document.createElement("div");
+        controls.style.display = "grid";
+        controls.style.gridTemplateColumns = "repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr))";
+        controls.style.gap = ".5rem";
+        enabled.forEach(function(provider) {
+          var button = document.createElement("button");
+          button.type = "button";
+          button.className = "btn btn--quiet";
+          button.textContent = provider[1];
+          button.setAttribute("aria-label", "Continue with " + provider[1]);
+          button.addEventListener("click", function() { startSocialSignIn(provider[0], controls); });
+          controls.appendChild(button);
+        });
+        var notice = document.createElement("p");
+        notice.id = "auth-social-status";
+        notice.className = "auth-error";
+        notice.setAttribute("role", "status");
+        notice.hidden = true;
+        region.replaceChildren(title, controls, notice);
+        region.hidden = enabled.length === 0;
+      }
+      socialSettingsExpiresAt = Date.now() + 60000;
+    }).catch(function() {
+      googleEnabled = false;
+      // Fail closed; email login stays usable if provider discovery is unavailable.
+    }).finally(function() { socialSettingsRequest = null; });
+  }
+
+  function handleSocialAuthReturn() {
+    if (!/^\/account(?:\.html)?\/?$/.test(location.pathname)) return false;
+    var callback = new URL(location.href);
+    var fragment = new URLSearchParams(callback.hash.slice(1));
+    var code = callback.searchParams.get("code");
+    var duplicateCode = callback.searchParams.getAll("code").length > 1;
+    var failed = callback.searchParams.has("error") || callback.searchParams.has("error_code") ||
+      fragment.has("error") || fragment.has("error_code");
+    var unexpectedTokens = fragment.has("access_token") || fragment.has("refresh_token") || callback.searchParams.has("access_token") || callback.searchParams.has("refresh_token");
+    if (!code && !failed && !unexpectedTokens) return false;
+    var attempt;
+    try { attempt = JSON.parse(sessionStorage.getItem(SOCIAL_AUTH_PENDING_KEY) || "null"); } catch (_) {}
+    try { sessionStorage.removeItem(SOCIAL_AUTH_PENDING_KEY); } catch (_) {}
+    ["code", "error", "error_code", "error_description", "sb_flow_id", "access_token", "refresh_token", "provider_token", "provider_refresh_token", "expires_in", "expires_at", "token_type"].forEach(function(key) {
+      callback.searchParams.delete(key);
+      fragment.delete(key);
+    });
+    if (callback.hash.indexOf("=") !== -1) callback.hash = fragment.toString();
+    window.history.replaceState(window.history.state, "", callback.pathname + callback.search + callback.hash);
+    function showFailedReturn() {
+      restoreCustomerSession();
+      openAuth("login");
+      $("#auth-login-error").textContent = "Social sign-in didn’t finish. Try again or continue with email.";
+    }
+    var age = attempt ? Date.now() - attempt.startedAt : NaN;
+    if (!attempt || attempt.provider !== "google" || attempt.origin !== location.origin ||
+        !window.VeyrionPolicies || !window.VeyrionPolicies.hasAccepted() ||
+        failed || unexpectedTokens || duplicateCode || !code || !/^[A-Za-z0-9_-]{43}$/.test(attempt.verifier || "") ||
+        !Number.isFinite(age) || age < 0 || age > 15 * 60 * 1000) {
+      showFailedReturn();
+      return true;
+    }
+    authRequest("/auth/v1/token?grant_type=pkce", {auth_code: code, code_verifier: attempt.verifier})
+      .then(function(session) {
+        if (!setCustomerSession(session)) throw new Error("Missing session");
+        closeAuth();
+        if (attempt.fromContact === true) location.replace("/contact");
+      }).catch(showFailedReturn);
+    return true;
+  }
+
   function openAuth(mode) {
     var modal = $("#auth-modal"); if (!modal) return;
     var signup = mode === "signup";
@@ -269,6 +419,7 @@
     $("#auth-switch").textContent = signup ? "Already have an account? Sign in" : "New to Veyrion? Create an account";
     $("#auth-login-error").textContent = ""; $("#auth-login-error").classList.remove("is-success"); $("#auth-signup-error").textContent = "";
     modal.hidden = false; document.body.classList.add("auth-open");
+    showEnabledSocialProviders();
     window.setTimeout(function(){ (signup ? $("#auth-name") : $("#auth-email")).focus(); },40);
   }
   window.veyrionOpenAuth = openAuth;
@@ -359,7 +510,8 @@
 
   function initCustomerAuth() {
     if (window.__veyrionAuthReady) return;
-    ensureAuthUI(); window.veyrionOpenAuth = openAuth; restoreCustomerSession();
+    ensureAuthUI(); window.veyrionOpenAuth = openAuth;
+    if (!handleSocialAuthReturn()) restoreCustomerSession();
     $$("[data-auth-open]").forEach(function(el){el.addEventListener("click",function(){openAuth("login");});});
     $$("[data-auth-signup]").forEach(function(el){el.addEventListener("click",function(){openAuth("signup");});});
     ["#auth-logout","[data-auth-logout]"].forEach(function(sel){$$(sel).forEach(function(el){el.addEventListener("click",function(){authRequest("/auth/v1/logout",{},currentAccessToken).catch(function(){}).finally(function(){clearCustomerSession();closeAuth();});});});});
