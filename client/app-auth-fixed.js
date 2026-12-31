@@ -215,6 +215,7 @@
     if (duplicateMobileAuth) duplicateMobileAuth.remove();
     var navItems = [
       ["Home", "index.html"],
+      ["FixProof", "fixproof.html"],
       ["About", "about.html"],
       ["Backend", "backend.html"],
       ["Frontend", "frontend.html"],
@@ -228,6 +229,7 @@
       ["Contact", "contact.html"]
     ];
     var currentPage = location.pathname.split('/').pop() || 'index.html';
+    if (!/\.html$/i.test(currentPage)) currentPage += '.html';
     var headerNav = $(".header__nav");
     if (headerNav) {
       headerNav.textContent = "";
@@ -259,8 +261,15 @@
       });
     }
   }
+  var authReturnFocus = null;
+  var authFocusTimer = 0;
+  function visibleAuthTarget(el) {
+    return !!(el && el.isConnected && !el.disabled && !el.closest("[hidden],[inert]") &&
+      el.getClientRects().length && getComputedStyle(el).visibility === "visible");
+  }
   function openAuth(mode) {
     var modal = $("#auth-modal"); if (!modal) return;
+    if (modal.hidden) authReturnFocus = document.activeElement;
     var signup = mode === "signup";
     $("#auth-login-form").hidden = signup; $("#auth-signup-form").hidden = !signup;
     $("#auth-modal-mode").textContent = signup ? "CREATE ACCOUNT" : "ACCOUNT ACCESS";
@@ -269,10 +278,48 @@
     $("#auth-switch").textContent = signup ? "Already have an account? Sign in" : "New to Veyrion? Create an account";
     $("#auth-login-error").textContent = ""; $("#auth-login-error").classList.remove("is-success"); $("#auth-signup-error").textContent = "";
     modal.hidden = false; document.body.classList.add("auth-open");
-    window.setTimeout(function(){ (signup ? $("#auth-name") : $("#auth-email")).focus(); },40);
+    window.clearTimeout(authFocusTimer);
+    authFocusTimer = window.setTimeout(function(){
+      var field = signup ? $("#auth-name") : $("#auth-email");
+      if (!modal.hidden && visibleAuthTarget(field)) field.focus();
+    },40);
   }
   window.veyrionOpenAuth = openAuth;
-  function closeAuth() { var modal=$("#auth-modal"); if(modal) modal.hidden=true; document.body.classList.remove("auth-open"); }
+  function closeAuth() {
+    var modal = $("#auth-modal");
+    window.clearTimeout(authFocusTimer);
+    document.body.classList.remove("auth-open");
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    var target = authReturnFocus;
+    authReturnFocus = null;
+    if (target === document.body || !visibleAuthTarget(target)) {
+      target = $$(".header__account,[data-auth-open],.header__toggle").find(visibleAuthTarget);
+    }
+    if (visibleAuthTarget(target)) target.focus({preventScroll:true});
+  }
+  function authDialogKeydown(event) {
+    var modal = $("#auth-modal");
+    if (!modal || modal.hidden || event.defaultPrevented) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      closeAuth();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    var options = $$("button:not(:disabled),a[href],input:not(:disabled):not([type=hidden]),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex='-1'])", modal)
+      .filter(function(el) { return el.tabIndex >= 0 && visibleAuthTarget(el); });
+    if (!options.length) {
+      event.preventDefault();
+      return;
+    }
+    var at = options.indexOf(document.activeElement);
+    if (at === -1 || (event.shiftKey && at === 0) || (!event.shiftKey && at === options.length - 1)) {
+      event.preventDefault();
+      (event.shiftKey ? options[options.length - 1] : options[0]).focus();
+    }
+  }
   function loadAccountProfile() {
     var panel = $("#account-member");
     if (!panel || !currentAccessToken || accountProfileToken === currentAccessToken) return;
@@ -425,7 +472,7 @@
         .catch(function(err){error.textContent=err.message||"We could not create your account.";})
         .finally(function(){if(button){button.disabled=false;button.textContent="Create account";}});
     });
-    document.addEventListener("keydown",function(event){if(event.key==="Escape" && !$("#auth-modal").hidden)closeAuth();});
+    document.addEventListener("keydown",authDialogKeydown,true);
     window.__veyrionAuthReady = true;
   }
 
@@ -506,6 +553,7 @@
       '<div class="mobile-nav__eyebrow">VEYRION / MENU</div>',
       '<nav aria-label="Mobile navigation">',
       '<a href="index.html">Home</a>',
+      '<a href="fixproof.html">FixProof</a>',
       '<a href="services.html">Services</a>',
       '<a href="case-studies.html">Work</a>',
       '<a href="about.html">About</a>',
@@ -596,6 +644,10 @@
         var target = $(id);
         if (!target) return;
         e.preventDefault();
+        if (a.matches(".skip-link,[data-anchor-focus]")) {
+          if (!target.hasAttribute("tabindex") && target.tabIndex < 0) target.setAttribute("tabindex","-1");
+          target.focus({preventScroll:true});
+        }
         var rect = target.getBoundingClientRect();
         var top = rect.top + window.pageYOffset - (document.querySelector(".atlas-index") ? 124 : 72);
         window.scrollTo({ top: top, behavior: reduceMotion ? "auto" : "smooth" });
